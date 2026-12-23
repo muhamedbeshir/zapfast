@@ -57,6 +57,8 @@ impl std::fmt::Debug for ActivationToken {
 pub struct Click {
     pub target: NotificationTarget,
     pub activation: Option<ActivationToken>,
+    /// Words typed into the notification itself, to send without a window.
+    pub reply: Option<String>,
 }
 
 impl Click {
@@ -66,6 +68,7 @@ impl Click {
             activation: activation_token
                 .filter(|token| !token.is_empty())
                 .map(ActivationToken),
+            reply: None,
         }
     }
 }
@@ -322,6 +325,7 @@ impl Notifications {
         opened: Arc<Mutex<Vec<Click>>>,
         wake: impl Fn() + Send + 'static,
         limited: bool,
+        can_reply: bool,
     ) {
         let key = match target.message {
             Some(_) => target.chat.clone(),
@@ -368,6 +372,7 @@ impl Notifications {
                     wake,
                     cancelled,
                     failed,
+                    can_reply,
                 )
             });
         if let Err(error) = spawned {
@@ -529,6 +534,7 @@ fn deliver(
     wake: impl Fn() + Send + 'static,
     mut cancelled: tokio::sync::oneshot::Receiver<Stop>,
     failed: impl FnOnce(),
+    can_reply: bool,
 ) {
     use fastframe_notifications::{App, Client, Event, Notification};
     static CLIENT: std::sync::OnceLock<Result<Client, fastframe_notifications::Error>> =
@@ -580,6 +586,12 @@ fn deliver(
         } else { false };
         let mut notification = Notification::new(title).body(body).category("im.received").sound(native_sound(sound)).action("default", crate::i18n::gettext(locale, "Open").as_ref());
         if let Some(picture) = picture { notification = notification.image(picture); }
+        if can_reply {
+            notification = notification.reply(
+                crate::i18n::gettext(locale, "Type a message"),
+                crate::i18n::gettext(locale, "Send"),
+            );
+        }
         let (events, mut responses) = tokio::sync::mpsc::unbounded_channel();
         let handle = match client.show_with(notification, move |event| { let _ = events.send(event); }) {
             Ok(handle) => handle,
@@ -597,6 +609,13 @@ fn deliver(
                     Some(Event::Shown) => return,
                     Some(Event::Activated { activation_token }) => {
                         opened.lock().unwrap_or_else(|p| p.into_inner()).push(Click::new(target, activation_token));
+                        wake();
+                        return;
+                    }
+                    Some(Event::Reply { text }) => {
+                        let mut click = Click::from(target);
+                        click.reply = Some(text);
+                        opened.lock().unwrap_or_else(|p| p.into_inner()).push(click);
                         wake();
                         return;
                     }
@@ -892,6 +911,7 @@ mod tests {
             Default::default(),
             || {},
             false,
+            true,
         );
         std::thread::sleep(std::time::Duration::from_secs(2));
     }

@@ -4123,3 +4123,12 @@ msgstr "Intro envía"
 
 #~ msgid "Next pinned message"
 #~ msgstr "Siguiente mensaje fijado"
+
+msgid "Remind me in 1 hour"
+msgstr "Recordármelo en 1 hora"
+
+msgid "Remind me tomorrow"
+msgstr "Recordármelo mañana"
+
+msgid "Transcribe"
+msgstr "Transcribir"

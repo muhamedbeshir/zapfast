@@ -19,6 +19,9 @@ struct Cli {
     /// Log more from the WhatsApp library.
     #[arg(short, long)]
     verbose: bool,
+    /// Keep this copy's files apart, to run it beside the usual one.
+    #[arg(long, value_name = "NAME", value_parser = [zapfast::side_by_side::PROFILE])]
+    profile: Option<String>,
     /// Start in the tray without opening a window, when the tray is available
     /// and ZapFast keeps running in the background. For login autostart.
     #[arg(long)]
@@ -210,7 +213,24 @@ fn run() -> eframe::Result<()> {
     // `--update-receipt` and `--update-error` off the command line.
     let launch = fastframe_update::intercept(&zapfast::updates::CONFIG);
     let cli = Cli::parse_from(&launch.arguments);
-    let discovered = paths::AppDirs::discover();
+    let main_dirs = paths::AppDirs::discover();
+    zapfast::theme::set_font_dir(main_dirs.config.join("fonts"));
+    let second = cli.profile.is_some();
+    let discovered = match &cli.profile {
+        Some(name) => {
+            zapfast::side_by_side::set_secondary();
+            let dirs = paths::AppDirs::profile(name);
+            // The first run starts from the usual copy's preferences.
+            if !dirs.settings_file().exists()
+                && std::fs::create_dir_all(&dirs.config).is_ok()
+                && let Err(error) = std::fs::copy(main_dirs.settings_file(), dirs.settings_file())
+            {
+                eprintln!("Could not copy the settings to the second window: {error}");
+            }
+            dirs
+        }
+        None => main_dirs,
+    };
     // A control command only talks to the running copy: whatever the answer,
     // it never starts ZapFast and never stops a process itself.
     if let Some(command) = &cli.command {
@@ -309,7 +329,7 @@ fn run() -> eframe::Result<()> {
     };
     // A demo's folders are throwaway; remove them when the run returns.
     let _demo_root = demo_root.map(RemoveOnDrop);
-    if !demo {
+    if !demo && !second {
         dirs.adopt_previous_names()
             .map_err(|error| eframe::Error::AppCreation(error.into()))?;
     }
@@ -370,6 +390,9 @@ fn run() -> eframe::Result<()> {
     };
     if cli.verbose {
         app.update_arguments.push("--verbose".into());
+    }
+    if second {
+        app.pending_snap = Some(true);
     }
     if let Some(error) = launch.error {
         app.toast_error(error);
@@ -845,6 +868,15 @@ impl Shell {
             tour.drive(app, ctx);
         }
         app.background_frame(ctx);
+        #[cfg(windows)]
+        if let Some(window) = frame.winit_window() {
+            use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            if let Ok(RawWindowHandle::Win32(handle)) =
+                window.window_handle().map(|handle| handle.as_raw())
+            {
+                app.native_window = Some(handle.hwnd.get());
+            }
+        }
         app.window_logic(ctx);
         #[cfg(all(unix, not(target_os = "macos")))]
         self.links.drive(ctx, frame);

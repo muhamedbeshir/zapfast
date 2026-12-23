@@ -34,6 +34,12 @@ impl AppDirs {
         }
     }
 
+    /// The directories of a named second profile, apart from the usual ones.
+    pub fn profile(name: &str) -> Self {
+        Self::of(&format!("zapfast-{name}"))
+            .unwrap_or_else(|| Self::under(&std::env::temp_dir().join("zapfast-profile")))
+    }
+
     /// Standard platform directories for the app.
     fn of(name: &str) -> Option<Self> {
         let project = ProjectDirs::from("me", "paolino", name)?;

@@ -78,29 +78,31 @@ pub enum BubbleStyle {
 }
 
 impl Palette {
+    /// True black: the window, lists and conversation are #000000, with
+    /// neutral greys for what stands on them.
     pub fn dark() -> Self {
         Self {
             dark: true,
-            window: Color32::from_rgb(0x0b, 0x14, 0x1a),
-            panel: Color32::from_rgb(0x11, 0x1b, 0x21),
-            surface: Color32::from_rgb(0x20, 0x2c, 0x33),
-            surface_hover: Color32::from_rgb(0x2a, 0x39, 0x42),
-            surface_active: Color32::from_rgb(0x35, 0x44, 0x4d),
-            outline: Color32::from_rgb(0x22, 0x2d, 0x34),
-            text: Color32::from_rgb(0xe9, 0xed, 0xef),
+            window: Color32::BLACK,
+            panel: Color32::BLACK,
+            surface: Color32::from_rgb(0x16, 0x16, 0x16),
+            surface_hover: Color32::from_rgb(0x20, 0x20, 0x20),
+            surface_active: Color32::from_rgb(0x2c, 0x2c, 0x2c),
+            outline: Color32::from_rgb(0x26, 0x26, 0x26),
+            text: Color32::from_rgb(0xf0, 0xf0, 0xf0),
             // Secondary and dim text reach WCAG AA (4.5:1) on the window,
             // panel, surface, and menu colours.
-            secondary: Color32::from_rgb(0x97, 0xa5, 0xae),
-            dim: Color32::from_rgb(0x8a, 0x98, 0x9f),
+            secondary: Color32::from_rgb(0xa8, 0xa8, 0xa8),
+            dim: Color32::from_rgb(0x94, 0x94, 0x94),
             accent: Color32::from_rgb(0x00, 0xa8, 0x84),
             accent_hover: Color32::from_rgb(0x06, 0xcf, 0x9c),
-            on_accent: Color32::from_rgb(0x0b, 0x14, 0x1a),
+            on_accent: Color32::BLACK,
             danger: Color32::from_rgb(0xf1, 0x5c, 0x6d),
             warning: Color32::from_rgb(0xff, 0xd2, 0x79),
-            overlay: Color32::from_rgb(0x23, 0x31, 0x38),
+            overlay: Color32::from_rgb(0x14, 0x14, 0x14),
             shadow: Color32::from_black_alpha(140),
-            chat: Color32::from_rgb(0x0b, 0x14, 0x1a),
-            bubble_in: Color32::from_rgb(0x20, 0x2c, 0x33),
+            chat: Color32::BLACK,
+            bubble_in: Color32::from_rgb(0x1c, 0x1c, 0x1c),
             bubble_out: Color32::from_rgb(0x00, 0x5c, 0x4b),
             link: Color32::from_rgb(0x53, 0xbd, 0xeb),
             read: Color32::from_rgb(0x53, 0xbd, 0xeb),
@@ -115,12 +117,12 @@ impl Palette {
     pub fn messages() -> Self {
         Self {
             dark: true,
-            window: Color32::from_rgb(0x1e, 0x1e, 0x1e),
-            panel: Color32::from_rgb(0x26, 0x26, 0x27),
-            surface: Color32::from_rgb(0x32, 0x32, 0x34),
-            surface_hover: Color32::from_rgb(0x3a, 0x3a, 0x3c),
-            surface_active: Color32::from_rgb(0x46, 0x46, 0x49),
-            outline: Color32::from_rgb(0x38, 0x38, 0x3a),
+            window: Color32::BLACK,
+            panel: Color32::BLACK,
+            surface: Color32::from_rgb(0x1c, 0x1c, 0x1e),
+            surface_hover: Color32::from_rgb(0x24, 0x24, 0x26),
+            surface_active: Color32::from_rgb(0x32, 0x32, 0x35),
+            outline: Color32::from_rgb(0x2a, 0x2a, 0x2c),
             text: Color32::from_rgb(0xf5, 0xf5, 0xf7),
             secondary: Color32::from_rgb(0xae, 0xae, 0xb2),
             dim: Color32::from_rgb(0xa4, 0xa4, 0xa9),
@@ -131,14 +133,35 @@ impl Palette {
             on_accent: Color32::WHITE,
             danger: Color32::from_rgb(0xff, 0x45, 0x3a),
             warning: Color32::from_rgb(0xff, 0xd6, 0x0a),
-            overlay: Color32::from_rgb(0x2c, 0x2c, 0x2e),
+            overlay: Color32::from_rgb(0x1c, 0x1c, 0x1e),
             shadow: Color32::from_black_alpha(150),
-            chat: Color32::from_rgb(0x1e, 0x1e, 0x1e),
+            chat: Color32::BLACK,
             bubble_in: MESSAGES_GRAY_DARK,
             bubble_out: MESSAGES_BLUE_DARK[0],
             link: Color32::from_rgb(0x64, 0xd2, 0xff),
             read: Color32::from_rgb(0x64, 0xd2, 0xff),
             bubbles: BubbleStyle::Messages,
+        }
+    }
+
+    /// The Messages theme as dark glass, after the iPhone's: the window blurs
+    /// what is behind it, and surfaces and bubbles are tinted panes over it.
+    pub fn glass_dark() -> Self {
+        let white = |alpha| Color32::from_rgba_unmultiplied(0xff, 0xff, 0xff, alpha);
+        let night = |alpha| Color32::from_rgba_unmultiplied(0x0c, 0x0e, 0x16, alpha);
+        Self {
+            window: night(120),
+            panel: night(150),
+            chat: night(110),
+            surface: white(20),
+            surface_hover: white(30),
+            surface_active: white(46),
+            outline: white(34),
+            // Menus and dialogs sit over text, so they stay nearly solid.
+            overlay: Color32::from_rgba_unmultiplied(0x1e, 0x20, 0x2a, 0xf2),
+            // Opaque: the bubble is drawn in pieces, whose seams show through.
+            bubble_in: Color32::from_rgb(0x2a, 0x2c, 0x36),
+            ..Self::messages()
         }
     }
 
@@ -302,6 +325,16 @@ impl Palette {
     /// pills, the composer and the day chips.
     pub fn glass(&self) -> Color32 {
         self.vibrant_pill(self.chat)
+    }
+
+    /// The colour liquid glass lends what shows through it, keeping words on
+    /// it readable.
+    pub fn liquid_tint(&self) -> Color32 {
+        if self.dark {
+            Color32::from_rgba_unmultiplied(0x2a, 0x2e, 0x3c, 0x80)
+        } else {
+            Color32::from_rgba_unmultiplied(0xff, 0xff, 0xff, 0x99)
+        }
     }
 
     /// The faint edge around glass.
@@ -749,15 +782,120 @@ pub fn apply(ctx: &egui::Context, palette: &Palette) {
     crate::ui::look::install(ctx, palette);
 }
 
-/// Whether the interface is drawn in the bundled Inter instead of the
-/// platform's font (Settings, Appearance, Font).
-static INTER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The chosen typeface, as its position in [`FontChoice::ALL`].
+///
+/// [`FontChoice::ALL`]: crate::settings::FontChoice::ALL
+static FONT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Where the fonts that are not bundled are read from.
+static FONT_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Names the folder of the user's own font files. Only the first call counts.
+pub fn set_font_dir(dir: std::path::PathBuf) {
+    let _ = FONT_DIR.set(dir);
+}
+
+fn chosen_font() -> crate::settings::FontChoice {
+    let index = FONT.load(std::sync::atomic::Ordering::Acquire);
+    crate::settings::FontChoice::ALL[usize::from(index)]
+}
+
+/// The file name starts each choice reads, Latin first, compared without
+/// case, spaces, hyphens or underscores.
+fn font_prefixes(font: crate::settings::FontChoice) -> &'static [&'static str] {
+    use crate::settings::FontChoice;
+    match font {
+        FontChoice::System | FontChoice::Inter => &[],
+        FontChoice::Thmanyah => &["thmanyahsans"],
+        FontChoice::Cairo => &["cairo"],
+        FontChoice::Apple => &["sfpro", "sfarabic"],
+    }
+}
+
+/// Whether `font` can be drawn: it is built in, or one of its files is there.
+pub fn font_available(font: crate::settings::FontChoice) -> bool {
+    let prefixes = font_prefixes(font);
+    prefixes.is_empty() || prefixes.iter().any(|prefix| !font_files(prefix).is_empty())
+}
+
+/// The upright font files starting with `prefix`, with their folded names.
+fn font_files(prefix: &str) -> Vec<(String, std::path::PathBuf)> {
+    let Some(entries) = FONT_DIR.get().and_then(|dir| std::fs::read_dir(dir).ok()) else {
+        return Vec::new();
+    };
+    let mut files: Vec<_> = entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| {
+            let path = entry.path();
+            let name = path.file_name()?.to_str()?.to_lowercase();
+            let name: String = name.chars().filter(|c| !" -_".contains(*c)).collect();
+            let font = name.ends_with(".ttf") || name.ends_with(".otf");
+            (font && name.starts_with(prefix) && !name.contains("italic")).then_some((name, path))
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+/// One family's face for `weight`: the file named for it, or else the
+/// shortest-named one (a variable font) set to that weight.
+fn font_face(prefix: &str, weight: fastframe_fonts::Weight) -> Option<egui::FontData> {
+    use fastframe_fonts::Weight;
+    let files = font_files(prefix);
+    let word = match weight {
+        Weight::Regular => "regular",
+        Weight::Medium => "medium",
+        Weight::SemiBold => "semibold",
+        Weight::Bold => "bold",
+    };
+    let named = |word: &str| {
+        files
+            .iter()
+            .find(|(name, _)| name.contains(word) && (word != "bold" || !name.contains("semibold")))
+    };
+    // A static family without a semibold draws it in bold.
+    let found = named(word)
+        .or_else(|| {
+            (weight == Weight::SemiBold)
+                .then(|| named("bold"))
+                .flatten()
+        })
+        .or_else(|| files.iter().min_by_key(|(name, _)| name.len()))?;
+    let mut data = egui::FontData::from_owned(std::fs::read(&found.1).ok()?);
+    data.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", weight.value())]);
+    Some(data)
+}
+
+/// Puts the chosen family's faces ahead of each interface weight.
+fn add_chosen(fonts: &mut egui::FontDefinitions) {
+    let prefixes = font_prefixes(chosen_font());
+    for weight in fastframe_fonts::Weight::ALL {
+        let mut names = Vec::new();
+        for prefix in prefixes {
+            if let Some(data) = font_face(prefix, weight) {
+                let name = format!("zapfast-{prefix}-{}", weight.name());
+                fonts
+                    .font_data
+                    .insert(name.clone(), std::sync::Arc::new(data));
+                names.push(name);
+            }
+        }
+        fonts
+            .families
+            .entry(weight.family())
+            .or_default()
+            .splice(0..0, names);
+    }
+}
 
 /// Chooses the interface's typeface and installs it. Call it before
 /// [`install`] with the saved choice, and again when the choice changes.
 pub fn set_font(ctx: &egui::Context, font: crate::settings::FontChoice) {
-    let inter = font == crate::settings::FontChoice::Inter;
-    if INTER.swap(inter, std::sync::atomic::Ordering::AcqRel) != inter {
+    let index = crate::settings::FontChoice::ALL
+        .iter()
+        .position(|choice| *choice == font)
+        .unwrap_or_default() as u8;
+    if FONT.swap(index, std::sync::atomic::Ordering::AcqRel) != index {
         install_fonts(ctx);
     }
 }
@@ -765,13 +903,13 @@ pub fn set_font(ctx: &egui::Context, font: crate::settings::FontChoice) {
 /// Whether Inter is the chosen typeface.
 #[cfg(test)]
 pub fn inter_chosen() -> bool {
-    INTER.load(std::sync::atomic::Ordering::Acquire)
+    chosen_font() == crate::settings::FontChoice::Inter
 }
 
-/// The typeface the interface is asked to draw with: the setting's, and
-/// always Inter in tests, so layouts do not depend on the machine.
+/// The face under the chosen one: Inter when chosen, and always in tests, so
+/// layouts do not depend on the machine.
 fn primary_font() -> fastframe_fonts::Primary {
-    if cfg!(test) || INTER.load(std::sync::atomic::Ordering::Acquire) {
+    if cfg!(test) || chosen_font() == crate::settings::FontChoice::Inter {
         fastframe_fonts::Primary::Inter
     } else {
         fastframe_fonts::Primary::System
@@ -787,6 +925,7 @@ fn install_fonts(ctx: &egui::Context) {
     let mut fonts = fastframe_fonts::FontSetup::default()
         .primary(primary)
         .definitions();
+    add_chosen(&mut fonts);
     add_tabular(&mut fonts);
     text_rendering().apply_to(&mut fonts);
     ctx.set_fonts(fonts);
@@ -1301,6 +1440,18 @@ pub fn text(
     font: egui::FontId,
     color: Color32,
 ) -> Response {
+    let text: String = text.into();
+    // egui lays a label out left to right: right-to-left words need ordering.
+    if text.chars().any(crate::bidi::is_strong_rtl) {
+        let width = ui.available_width();
+        let line = crate::ui::widgets::line(ui, &text, font, color, width, 1);
+        let (rect, response) = ui.allocate_exact_size(line.size(), egui::Sense::hover());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text.as_str()));
+        if ui.is_rect_visible(rect) {
+            line.paint(ui, rect.min, color);
+        }
+        return response;
+    }
     ui.add(
         egui::Label::new(egui::RichText::new(text).font(font).color(color))
             .truncate()
@@ -1325,6 +1476,17 @@ pub fn paragraph(
     font: egui::FontId,
     color: Color32,
 ) -> Response {
+    let text: String = text.into();
+    if text.chars().any(crate::bidi::is_strong_rtl) {
+        let width = ui.available_width();
+        let line = crate::ui::widgets::line(ui, &text, font, color, width, usize::MAX);
+        let (rect, response) = ui.allocate_exact_size(line.size(), egui::Sense::hover());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text.as_str()));
+        if ui.is_rect_visible(rect) {
+            line.paint(ui, rect.min, color);
+        }
+        return response;
+    }
     ui.add(
         egui::Label::new(egui::RichText::new(text).font(font).color(color))
             .wrap()
@@ -1948,4 +2110,81 @@ mod tests {
         assert_eq!(hsl(120.0, 1.0, 0.5), Color32::from_rgb(0, 255, 0));
         assert_eq!(hsl(240.0, 1.0, 0.5), Color32::from_rgb(0, 0, 255));
     }
+}
+
+fn rtl_id() -> egui::Id {
+    egui::Id::unique("layout-rtl")
+}
+
+/// Arabic lays the window out from the right: the chat list and rail there,
+/// rows and headers mirrored, our own bubbles on the left.
+pub fn set_rtl(ctx: &egui::Context, rtl: bool) {
+    ctx.data_mut(|data| data.insert_temp(rtl_id(), rtl));
+}
+
+pub fn rtl(ctx: &egui::Context) -> bool {
+    ctx.data(|data| data.get_temp(rtl_id())).unwrap_or(false)
+}
+
+/// The side a column's content starts on.
+pub fn lead(ctx: &egui::Context) -> egui::Align {
+    if rtl(ctx) {
+        egui::Align::Max
+    } else {
+        egui::Align::Min
+    }
+}
+
+/// A row that reads from the start side.
+pub fn forward(ctx: &egui::Context, align: egui::Align) -> egui::Layout {
+    if rtl(ctx) {
+        egui::Layout::right_to_left(align)
+    } else {
+        egui::Layout::left_to_right(align)
+    }
+}
+
+/// A row laid from the end side, as a header's buttons are.
+pub fn backward(ctx: &egui::Context, align: egui::Align) -> egui::Layout {
+    if rtl(ctx) {
+        egui::Layout::left_to_right(align)
+    } else {
+        egui::Layout::right_to_left(align)
+    }
+}
+
+/// A side panel on the window's start side.
+pub fn start_panel(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug) -> egui::Panel {
+    if rtl(ctx) {
+        egui::Panel::right(id)
+    } else {
+        egui::Panel::left(id)
+    }
+}
+
+/// A side panel on the window's end side.
+pub fn end_panel(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug) -> egui::Panel {
+    if rtl(ctx) {
+        egui::Panel::left(id)
+    } else {
+        egui::Panel::right(id)
+    }
+}
+
+/// The colours a linked number can be told apart by.
+pub const ACCOUNT_COLORS: [Color32; 6] = [
+    Color32::from_rgb(0x00, 0xa8, 0x84),
+    Color32::from_rgb(0x0a, 0x84, 0xff),
+    Color32::from_rgb(0xbf, 0x5a, 0xf2),
+    Color32::from_rgb(0xff, 0x9f, 0x0a),
+    Color32::from_rgb(0xff, 0x45, 0x3a),
+    Color32::from_rgb(0xff, 0x37, 0x8f),
+];
+
+/// The colour chosen for a number, if one was.
+pub fn account_color(settings: &crate::settings::AccountSettings) -> Option<Color32> {
+    settings
+        .color
+        .and_then(|index| ACCOUNT_COLORS.get(usize::from(index)))
+        .copied()
 }

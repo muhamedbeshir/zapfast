@@ -13,9 +13,9 @@ use crate::backend::{Backend, Command, Event, LinkStatus, Refusal, Unsent, Waker
 use crate::i18n::Locale;
 use crate::image_preview::PreviewState;
 use crate::model::{
-    AccountId, Action, Chat, ChatFilter, ChatId, ChatMedia, Contact, Content, Delivery, Dialog,
-    Gif, GifError, InfoPanel, InfoView, Label, Media, MediaState, Message, Page, PickerTab, Scroll,
-    SidebarDisplayMode, StickerPack, StickerShelf, Toast, ToastKind,
+    AccountId, Action, Chat, ChatFilter, ChatId, ChatMedia, CombinedKind, Contact, Content,
+    Delivery, Dialog, Gif, GifError, InfoPanel, InfoView, Label, Media, MediaState, Message, Page,
+    PickerTab, Scroll, SidebarDisplayMode, StickerPack, StickerShelf, Toast, ToastKind,
 };
 use crate::nav::{History, Location};
 use crate::paths::AppDirs;
@@ -490,6 +490,7 @@ pub struct UnreadRow {
     pub account_me: String,
     pub account_name: String,
     pub account_picture: Option<PathBuf>,
+    pub account_color: Option<egui::Color32>,
     pub chat: ChatId,
     pub title: String,
     pub picture: Option<PathBuf>,
@@ -503,6 +504,19 @@ pub struct UnreadRow {
     pub mention: bool,
     /// Whether it is the chat open in the window.
     pub open: bool,
+    /// The message a search found, which the row opens at.
+    pub message: Option<String>,
+}
+
+/// How many chats of one account a combined list holds.
+const COMBINED_LIMIT: usize = 100;
+
+/// The window before it became the small one.
+#[derive(Clone, Copy, Debug)]
+pub struct MiniRestore {
+    size: Option<egui::Vec2>,
+    position: Option<egui::Pos2>,
+    maximized: bool,
 }
 
 pub struct App {
@@ -520,6 +534,9 @@ pub struct App {
     pub roster: AccountRoster,
     pub accounts: Vec<Account>,
     pub active: usize,
+    /// The half of the screen to move the window to, `true` for the right,
+    /// once the screen's size is known.
+    pub pending_snap: Option<bool>,
     pub adding_account: bool,
     /// The account on screen when "Add account" was chosen, for Cancel.
     account_before_adding: Option<AccountId>,
@@ -575,6 +592,19 @@ pub struct App {
     pub editing: Option<String>,
     composing: bool,
     last_keystroke: Option<Instant>,
+    /// Whether the thread that wakes us for reminders is running.
+    reminder_clock: bool,
+    /// Transcripts, or why there is none, from their threads.
+    transcripts: std::sync::Arc<std::sync::Mutex<Vec<Result<Dialog, String>>>>,
+    /// While the window is the small one on top: what to put it back to.
+    pub mini: Option<MiniRestore>,
+    /// Floating chat heads over other programs.
+    heads: heads::Heads,
+    /// Messages waiting out their chance to be taken back.
+    held: Vec<mods::Held>,
+    /// What the screen share watcher is asked, and what it saw.
+    share: std::sync::Arc<crate::share_watch::Flags>,
+    share_started: bool,
     /// The search pane beside the open chat: its query, day filter and the
     /// matches it lists.
     pub chat_search_open: bool,
@@ -865,6 +895,10 @@ pub struct App {
     unread_kept: HashSet<ChatId>,
     /// Whether the left panel lists the unread chats of every account.
     pub show_all_unread: bool,
+    /// Which list `show_all_unread` shows.
+    pub combined: crate::model::CombinedKind,
+    pub combined_search: String,
+    combined_hits: Vec<(AccountId, Message)>,
     /// Those chats as the list draws them, written before the frame's views
     /// run and again only after an event or an action may have changed them.
     pub all_unread: Vec<UnreadRow>,
@@ -1053,6 +1087,8 @@ pub struct App {
     tray_clicked: Option<Instant>,
     /// Whether the window has the desktop's focus, as of the last frame.
     has_focus: bool,
+    /// The window's own handle, on Windows.
+    pub native_window: Option<isize>,
     /// When the window last lost the focus.
     focus_left: Option<Instant>,
     /// Whether this session draws through Wayland, where a compositor ignores
@@ -1673,11 +1709,17 @@ impl App {
                 ThemeChoice::Messages => Palette::messages(),
                 _ => Palette::dark(),
             });
+        let palette = if settings.glass {
+            Palette::glass_dark()
+        } else {
+            palette
+        };
         let locale = crate::i18n::resolve(settings.interface_language);
         // With a password set, ZapFast starts locked.
         let app_lock = crate::app_lock::AppLock::new(settings.app_lock_hash.is_some());
         let tray_lockable = settings.app_lock_hash.is_some();
         let mut app = Self {
+            pending_snap: None,
             dirs,
             settings,
             locale,
@@ -1715,6 +1757,13 @@ impl App {
             editing: None,
             unsent_voice: None,
             composing: false,
+            reminder_clock: false,
+            transcripts: Default::default(),
+            mini: None,
+            heads: Default::default(),
+            held: Vec::new(),
+            share: Default::default(),
+            share_started: false,
             last_keystroke: None,
             chat_search_open: false,
             info: None,
@@ -1849,6 +1898,9 @@ impl App {
             label_filter: None,
             unread_kept: HashSet::new(),
             show_all_unread: false,
+            combined: Default::default(),
+            combined_search: String::new(),
+            combined_hits: Vec::new(),
             all_unread: Vec::new(),
             all_unread_stale: true,
             all_unread_kept: HashSet::new(),
@@ -1930,6 +1982,7 @@ impl App {
             tray_wait: None,
             tray_clicked: None,
             has_focus: false,
+            native_window: None,
             focus_left: None,
             wayland: wayland_session(),
             reopen: false,
@@ -2363,6 +2416,11 @@ impl App {
         }
         self.window_hidden = true;
         self.window_focused = false;
+        self.mini = None;
+        // Unless a head asked for the window while it was still closing.
+        if !self.wants_show {
+            self.head_window_gone();
+        }
         self.hide_intent = false;
         self.wants_show = false;
         // The window is gone with the full screen it was in; a new one starts
@@ -2668,6 +2726,16 @@ impl App {
                 ControlCommand::ReloadThemes => self.actions.push(Action::ReloadThemes),
                 ControlCommand::Quit => self.actions.push(Action::Quit),
                 ControlCommand::Ping => {}
+                ControlCommand::Toggle => {
+                    let action = self.tray_click(Instant::now());
+                    self.actions.extend(action);
+                }
+                ControlCommand::QuickSwitch => {
+                    if self.settings.mods.quick_switch && !self.app_lock.is_locked() {
+                        self.actions.push(Action::ShowWindow);
+                        self.actions.push(Action::FocusSearch);
+                    }
+                }
                 ControlCommand::OpenInvite(code) => {
                     self.actions.push(Action::ShowWindow);
                     self.actions
@@ -2704,7 +2772,16 @@ impl App {
                 .lock()
                 .unwrap_or_else(|p| p.into_inner()),
         );
-        for crate::notify::Click { target, activation } in opened {
+        for crate::notify::Click {
+            target,
+            activation,
+            reply,
+        } in opened
+        {
+            if let Some(text) = reply {
+                self.reply_from_notification(&target, &text);
+                continue;
+            }
             if activation.is_some() {
                 self.window_activation.set(activation);
             }
@@ -2730,6 +2807,106 @@ impl App {
         }
     }
 
+    /// Switches between the whole window and a small one kept over other
+    /// programs, showing the open chat.
+    fn toggle_mini(&mut self, ctx: &egui::Context) {
+        if self.mini.is_some() {
+            self.head_popup_dismissed();
+            self.unfloat(ctx);
+            return;
+        }
+        let screen = ctx.input(|input| input.viewport().monitor_size);
+        let size = egui::vec2(400.0, 560.0);
+        // Bottom corner, clear of the taskbar.
+        let position = screen.map(|screen| {
+            egui::pos2(
+                (screen.x - size.x - 16.0).max(0.0),
+                (screen.y - size.y - 96.0).max(0.0),
+            )
+        });
+        self.float_window(ctx, position, size);
+    }
+
+    /// Whether the window is floating as the chat a head opened.
+    pub(crate) fn in_head_popup(&self) -> bool {
+        self.heads.floating()
+    }
+
+    /// Makes the window a small one over other programs, remembering how it
+    /// was. Floated again, it only moves.
+    fn float_window(
+        &mut self,
+        ctx: &egui::Context,
+        position: Option<egui::Pos2>,
+        size: egui::Vec2,
+    ) {
+        use egui::ViewportCommand as Cmd;
+        if self.mini.is_none() {
+            self.mini = Some(ctx.input(|input| {
+                let viewport = input.viewport();
+                MiniRestore {
+                    size: viewport.inner_rect.map(|rect| rect.size()),
+                    position: viewport.outer_rect.map(|rect| rect.min),
+                    maximized: viewport.maximized.unwrap_or(false),
+                }
+            }));
+        }
+        self.pending_maximize = None;
+        ctx.send_viewport_cmd(Cmd::Minimized(false));
+        ctx.send_viewport_cmd(Cmd::Maximized(false));
+        ctx.send_viewport_cmd(Cmd::InnerSize(size));
+        if let Some(position) = position {
+            ctx.send_viewport_cmd(Cmd::OuterPosition(position));
+        }
+        ctx.send_viewport_cmd(Cmd::WindowLevel(egui::WindowLevel::AlwaysOnTop));
+    }
+
+    /// Puts a floating window back as it was.
+    fn unfloat(&mut self, ctx: &egui::Context) {
+        use egui::ViewportCommand as Cmd;
+        let Some(restore) = self.mini.take() else {
+            return;
+        };
+        // What the floating chat of a head changed.
+        ctx.send_viewport_cmd(Cmd::Decorations(!fastframe_titlebar::enabled()));
+        ctx.send_viewport_cmd(Cmd::MinInnerSize(egui::vec2(400.0, 300.0)));
+        if let Some(window) = self.native_window {
+            crate::popup_window::card(window, false);
+        }
+        ctx.send_viewport_cmd(Cmd::WindowLevel(egui::WindowLevel::Normal));
+        if let Some(size) = restore.size {
+            ctx.send_viewport_cmd(Cmd::InnerSize(size));
+        }
+        if let Some(position) = restore.position {
+            ctx.send_viewport_cmd(Cmd::OuterPosition(position));
+        }
+        ctx.send_viewport_cmd(Cmd::Maximized(restore.maximized));
+    }
+
+    /// Sends words typed into a notification, from the number it announced,
+    /// without raising the window or changing what it shows.
+    fn reply_from_notification(&mut self, target: &crate::notify::NotificationTarget, text: &str) {
+        let text = text.trim();
+        if text.is_empty() {
+            return;
+        }
+        let account = self.accounts.iter().find(|a| a.id == target.account);
+        let Some(account) = account.filter(|_| !self.app_lock.is_locked()) else {
+            let notice = crate::i18n::gettext(self.locale, "Your reply was not sent");
+            self.toast(notice.into_owned());
+            self.actions.push(Action::ShowWindow);
+            return;
+        };
+        account.backend.send(Command::SendText {
+            chat: target.chat.clone(),
+            text: text.to_owned(),
+            quoting: None,
+            mentions: Vec::new(),
+            preview: None,
+        });
+        self.notifications.clear(&target.account, &target.chat);
+    }
+
     /// The activation token for the window about to be made, once: the
     /// token of the notification click that asked for it, if any.
     pub fn take_window_activation(&self) -> Option<crate::notify::ActivationToken> {
@@ -2752,6 +2929,13 @@ impl App {
         if !self.account().settings.notifications || self.power.conditions().display_off {
             return;
         }
+        if self
+            .account()
+            .settings
+            .quiet_at(crate::util::hour(crate::util::now()))
+        {
+            return;
+        }
         let Some(chat) = self.chat(chat_id) else {
             return;
         };
@@ -2767,6 +2951,11 @@ impl App {
         if reading {
             return;
         }
+        let words = self.message_text(message);
+        self.push_head(chat_id, Some(words));
+        let Some(chat) = self.chat(chat_id) else {
+            return;
+        };
         // A limited chat notifies once, then waits; opening it ends the wait.
         // A mention of us or a reply to us always notifies and leaves the wait alone.
         let for_us = chat.is_group() && self.addresses_us(message);
@@ -2792,6 +2981,7 @@ impl App {
         }
         let (name, is_group) = (self.chat_title(chat), chat.is_group());
         let chat_sound = chat.notification_sound.clone();
+        let can_reply = !chat.locked && chat.can_send();
         let sender = self.display_name_or(&message.sender, message.sender_name.as_deref());
         // With several numbers linked, say which one was written to.
         let account = self
@@ -2829,6 +3019,7 @@ impl App {
             std::sync::Arc::clone(&self.notification_opens),
             move || waker.wake(),
             limited,
+            can_reply,
         );
     }
 
@@ -2863,6 +3054,7 @@ impl App {
             std::sync::Arc::clone(&self.notification_opens),
             move || waker.wake(),
             limited,
+            false,
         );
     }
 
@@ -3932,20 +4124,39 @@ impl App {
             let account_name = self.account().display_label(locale);
             let account_picture = (!me.is_empty()).then(|| self.avatar(&me)).flatten();
             let now = crate::util::now();
-            let listed: Vec<Chat> = self
+            let kind = self.combined;
+            let query = match kind {
+                CombinedKind::Chats => crate::util::search_key(self.combined_search.trim()),
+                _ => String::new(),
+            };
+            let mut listed: Vec<Chat> = self
                 .chats
                 .iter()
-                .filter(|chat| {
-                    (chat.looks_unread()
-                        || self
-                            .all_unread_kept
-                            .contains(&(account.clone(), chat.id.clone())))
-                        && !chat.archived
-                        && !chat.locked
-                        && !chat.is_channel()
+                .filter(|chat| !chat.archived && !chat.locked && !chat.is_channel())
+                .filter(|chat| match kind {
+                    CombinedKind::Unread => {
+                        chat.looks_unread()
+                            || self
+                                .all_unread_kept
+                                .contains(&(account.clone(), chat.id.clone()))
+                    }
+                    CombinedKind::Waiting => {
+                        !chat.is_group()
+                            && chat.id != me
+                            && chat.last.as_ref().is_some_and(|last| !last.from_me)
+                    }
+                    CombinedKind::Chats => {
+                        !chat.never_messaged()
+                            && (query.is_empty()
+                                || crate::util::search_key(&self.chat_title(chat)).contains(&query))
+                    }
                 })
                 .cloned()
                 .collect();
+            listed.sort_by_key(|chat| std::cmp::Reverse(chat.last_activity));
+            if kind != CombinedKind::Unread {
+                listed.truncate(COMBINED_LIMIT);
+            }
             for chat in listed {
                 let preview = chat.last.as_ref().map(|last| {
                     let text = crate::markup::plain(
@@ -3966,6 +4177,7 @@ impl App {
                     account_me: me.clone(),
                     account_name: account_name.clone(),
                     account_picture: account_picture.clone(),
+                    account_color: crate::theme::account_color(&self.account().settings),
                     title: self.chat_title(&chat),
                     picture: self.avatar(&chat.id),
                     preview: preview.unwrap_or_default(),
@@ -3976,6 +4188,7 @@ impl App {
                     mention: chat.unread > 0 && chat.unread_mention.is_some(),
                     open: index == active && self.open_chat.as_deref() == Some(chat.id.as_str()),
                     chat: chat.id,
+                    message: None,
                 });
             }
         }
@@ -3986,6 +4199,55 @@ impl App {
                 .then_with(|| a.account.as_str().cmp(b.account.as_str()))
                 .then_with(|| a.chat.cmp(&b.chat))
         });
+        rows.extend(self.combined_hit_rows());
+        rows
+    }
+
+    /// The messages the search over every account found, newest first, after
+    /// the chats it found.
+    fn combined_hit_rows(&mut self) -> Vec<UnreadRow> {
+        if self.combined != CombinedKind::Chats || self.combined_search.trim().is_empty() {
+            return Vec::new();
+        }
+        let active = self.active;
+        let locale = self.locale;
+        let mut hits = self.combined_hits.clone();
+        hits.sort_by_key(|(_, message)| std::cmp::Reverse(message.timestamp));
+        let mut rows = Vec::new();
+        for (account, message) in hits {
+            let Some(index) = self.accounts.iter().position(|one| one.id == account) else {
+                continue;
+            };
+            self.active = index;
+            let me = self.me.clone().unwrap_or_default();
+            let title = match self.chat(&message.chat).cloned() {
+                Some(chat) => self.chat_title(&chat),
+                None => self.display_name_or(&message.chat, None),
+            };
+            let text = crate::markup::plain(
+                &self.resolve_mention_tokens(&message.summary_in(locale)),
+                &[],
+            );
+            rows.push(UnreadRow {
+                account_name: self.account().display_label(locale),
+                account_picture: (!me.is_empty()).then(|| self.avatar(&me)).flatten(),
+                account_color: crate::theme::account_color(&self.account().settings),
+                account_me: me,
+                title,
+                picture: self.avatar(&message.chat),
+                preview: text,
+                last_activity: message.timestamp,
+                unread: 0,
+                marked_unread: false,
+                muted: false,
+                mention: false,
+                open: false,
+                chat: message.chat,
+                message: Some(message.id),
+                account,
+            });
+        }
+        self.active = active;
         rows
     }
 
@@ -4745,6 +5007,19 @@ impl App {
                 }
             }
             Event::SearchHits { query, messages } => {
+                if self.show_all_unread
+                    && self.combined == CombinedKind::Chats
+                    && query == self.combined_search.trim()
+                {
+                    let account = self.account().id.clone();
+                    self.combined_hits.retain(|(from, _)| *from != account);
+                    let found: Vec<_> = messages
+                        .iter()
+                        .filter(|message| self.chat(&message.chat).is_none_or(|chat| !chat.locked))
+                        .map(|message| (account.clone(), message.clone()))
+                        .collect();
+                    self.combined_hits.extend(found);
+                }
                 if query == self.search.trim() {
                     // Locked chats' messages stay out of plain search.
                     self.search_hits = messages
@@ -6834,6 +7109,8 @@ impl App {
                             message: id.to_owned(),
                             path,
                         });
+                    } else if self.settings.mods.voice_player {
+                        self.play_elsewhere(chat.into(), id, &path);
                     }
                 }
             }
@@ -7489,6 +7766,8 @@ impl App {
         // Whatever is typed next is watched afresh, the same link included.
         self.composer_preview = None;
         self.preview_seen = None;
+        let typed = text.clone();
+        let selected = self.composer_mentions.clone();
         let (text, mentions) = self.encode_composer_mentions(&chat, text);
         let mention_everyone = self.chat(&chat).is_some_and(Chat::can_mention_everyone)
             && crate::mentions::has_everyone_token(&text);
@@ -7518,14 +7797,14 @@ impl App {
         }
         // The text is on its way, so there is nothing left to restore.
         self.store_draft(&chat, "");
-        self.backend.send(Command::SendText {
-            chat,
+        let command = Command::SendText {
+            chat: chat.clone(),
             text,
-            quoting,
+            quoting: quoting.clone(),
             mentions,
             preview,
-        });
-        self.follow_outgoing();
+        };
+        self.dispatch_send(chat, vec![command], typed, selected, quoting);
     }
 
     /// Snapshots selected mentions before the view queues an attachment send.
@@ -7679,6 +7958,9 @@ impl App {
         self.composer_mentions = selected;
         // The reply travels with the first attachment, like the caption.
         let mut quoting = self.reply_to.take();
+        let replied = quoting.clone();
+        let typed = caption.trim().to_owned();
+        let selected = self.composer_mentions.clone();
         let caption = caption.trim().to_owned();
         let (caption, mentions) = self.encode_composer_mentions(&chat, caption);
         let caption = Some(caption).filter(|text| !text.is_empty());
@@ -7729,12 +8011,14 @@ impl App {
                 }),
             }
         }
+        let mut commands = Vec::with_capacity(sends.len());
+        let to = chat.clone();
         for send in sends {
             let chat = chat.clone();
             let caption = caption.take();
             let mentions = std::mem::take(&mut mentions);
             let quoting = quoting.take();
-            self.backend.send(match send {
+            commands.push(match send {
                 Send::Picture {
                     width,
                     height,
@@ -7762,7 +8046,7 @@ impl App {
         }
         // Everything staged has gone, so nothing is remembered about it.
         self.forget_unstaged_pictures();
-        self.follow_outgoing();
+        self.dispatch_send(to, commands, typed, selected, replied);
     }
 
     #[allow(dead_code)]
@@ -7991,6 +8275,10 @@ impl App {
                 }
             }
         }
+        // A floating window's size is not the one to remember.
+        if self.mini.is_some() {
+            return;
+        }
         let mut geometry = self.settings.window_geometry();
         if geometry.remember(ctx) {
             self.settings.set_window_geometry(geometry);
@@ -8003,6 +8291,9 @@ impl App {
     /// from `eframe::App::logic`, after [`Self::background_frame`].
     pub fn window_logic(&mut self, ctx: &egui::Context) {
         self.sync_window_state(ctx);
+        if self.float_for_head(ctx) {
+            return;
+        }
         // Close the window and continue headless when background mode is
         // enabled. Decided here rather than in `frame_ui`, which eframe skips
         // for a minimized window: closing one from the taskbar quit instead.
@@ -8059,21 +8350,27 @@ impl App {
     }
 
     fn apply_theme(&mut self, ctx: &egui::Context) {
-        let preference = self.settings.cached_palette().map_or_else(
-            || match self.settings.theme {
-                ThemeChoice::Dark => egui::ThemePreference::Dark,
-                ThemeChoice::Light => egui::ThemePreference::Light,
-                // Messages follows the system's appearance, as Messages does.
-                ThemeChoice::System | ThemeChoice::Messages => egui::ThemePreference::System,
-            },
-            |palette| {
-                if palette.dark {
-                    egui::ThemePreference::Dark
-                } else {
-                    egui::ThemePreference::Light
-                }
-            },
-        );
+        let glass = self.settings.glass;
+        crate::backdrop::set_glass(glass);
+        let preference = self
+            .settings
+            .cached_palette()
+            .filter(|_| !glass)
+            .map_or_else(
+                || match self.settings.theme {
+                    ThemeChoice::Dark => egui::ThemePreference::Dark,
+                    ThemeChoice::Light => egui::ThemePreference::Light,
+                    // Messages follows the system's appearance, as Messages does.
+                    ThemeChoice::System | ThemeChoice::Messages => egui::ThemePreference::System,
+                },
+                |palette| {
+                    if palette.dark {
+                        egui::ThemePreference::Dark
+                    } else {
+                        egui::ThemePreference::Light
+                    }
+                },
+            );
         if !self.zoom_applied {
             ctx.set_zoom_factor(self.settings.zoom);
             self.zoom_applied = true;
@@ -8098,6 +8395,11 @@ impl App {
         }
         // Resolved here rather than after `set_theme`, so a change can keep the
         // old colours, egui's own controls included, while it is revealed.
+        let preference = if glass {
+            egui::ThemePreference::Dark
+        } else {
+            preference
+        };
         let dark = match preference {
             egui::ThemePreference::Dark => true,
             egui::ThemePreference::Light => false,
@@ -8107,7 +8409,11 @@ impl App {
                     == egui::Theme::Dark
             }
         };
-        let palette = self.settings.cached_palette().unwrap_or_else(|| {
+        let cached = self.settings.cached_palette().filter(|_| !glass);
+        let palette = cached.unwrap_or_else(|| {
+            if glass {
+                return Palette::glass_dark();
+            }
             if self.settings.theme == ThemeChoice::Messages {
                 if dark {
                     Palette::messages()
@@ -8122,6 +8428,11 @@ impl App {
         });
         if crate::theme::apply_text_rendering_change(ctx) {
             self.applied_dark = None;
+        }
+        // The number on screen wears its own colour.
+        let mut palette = palette;
+        if let Some(color) = crate::theme::account_color(&self.account().settings) {
+            palette.accent = color;
         }
         // A change of colours after the window's first is revealed from the
         // middle outwards, as Omarchy does; the old palette stays until the
@@ -9667,6 +9978,7 @@ impl App {
                     self.toast_error(error);
                 }
             }
+            Action::NextVoice => self.skip_voice(),
             Action::StopVoice => {
                 self.player.stop();
                 self.voice_chat = None;
@@ -9830,6 +10142,22 @@ impl App {
                     self.focus_composer = true;
                 }
                 self.emoji_start = None;
+            }
+            Action::RemindMessage {
+                chat,
+                message,
+                seconds,
+            } => self.add_reminder(chat, message, seconds),
+            Action::Transcribe { path, mime } => self.transcribe(path, mime),
+            Action::Summarize(chat) => self.summarize(&chat),
+            Action::ToggleMiniWindow => self.toggle_mini(ctx),
+            Action::FloatChatHead(chat) => self.push_head(&chat, None),
+            Action::UndoSend => self.undo_send(ctx),
+            Action::InsertQuickReply(text) => {
+                let cursor = text.chars().count();
+                self.composer = text;
+                self.set_composer_cursor(ctx, cursor);
+                self.focus_composer = true;
             }
             Action::CloseEmojiSuggestions => {
                 self.emoji_start = None;
@@ -10363,8 +10691,39 @@ impl App {
                 self.show_archived = show;
                 self.unread_kept.clear();
             }
+            Action::ShowCombined(kind) => {
+                self.apply(Action::ShowAllUnread(true), ctx);
+                self.combined = kind;
+            }
+            Action::SearchEveryAccount(text) => {
+                self.combined_search = text;
+                self.combined_hits.clear();
+                let query = self.combined_search.trim().to_owned();
+                if query.chars().count() >= 2 {
+                    for account in self.accounts.iter().filter(|one| one.is_linked()) {
+                        account.backend.send(Command::SearchMessages {
+                            query: query.clone(),
+                        });
+                    }
+                }
+            }
+            Action::OpenHitIn {
+                account,
+                chat,
+                message,
+            } => {
+                self.switch_account(&account);
+                if self.account().id != account {
+                    return;
+                }
+                self.apply(Action::OpenMessage { chat, message }, ctx);
+            }
             Action::ShowAllUnread(show) => {
                 self.show_all_unread = show;
+                self.combined = CombinedKind::Unread;
+                self.combined_search.clear();
+                self.combined_hits.clear();
+                self.all_unread_kept.clear();
                 if show {
                     // It takes the list column, as the starred messages do.
                     self.sidebar_visible = true;
@@ -11677,6 +12036,10 @@ impl App {
             self.camera = None;
         }
         self.tick_login_item();
+        self.tick_reminders();
+        self.tick_transcripts();
+        self.tick_share_watch();
+        self.flush_held(false);
         // Nobody reads behind the lock screen: messages stay unread, the
         // phone keeps notifying, and notifications here say nothing.
         if self.app_lock.is_locked() {
@@ -11693,6 +12056,7 @@ impl App {
         let wallpaper = self.account().settings.wallpaper_image.clone();
         self.wallpaper_image.sync(wallpaper.as_deref(), &self.waker);
         self.handle_notification_opens();
+        self.tick_heads(ctx);
         // Before this frame's pages: a reader who moved on ends the wait.
         self.end_pending_follow(ctx);
         self.handle_events();
@@ -12369,14 +12733,21 @@ impl App {
     /// still in carries on. A clip that is not downloaded yet is fetched first
     /// and plays when it lands.
     fn continue_voice(&mut self, finished: &str) {
-        let Some(chat) = self.open_chat.clone() else {
+        // With the floating player the run goes on wherever the reader went.
+        let roams = self.settings.mods.voice_player;
+        let chat = if roams {
+            self.voice_clip_chat.clone()
+        } else {
+            self.open_chat.clone()
+        };
+        let Some(chat) = chat else {
             return;
         };
         // A sticker's sound is not part of a run of voice messages.
         if self.voice_is_sticker(finished) {
             return;
         }
-        if self.voice_chat.as_ref() != Some(&chat) {
+        if !roams && self.voice_chat.as_ref() != Some(&chat) {
             return;
         }
         let Some(next) = self.next_voice_after(&chat, finished) else {
@@ -12390,10 +12761,13 @@ impl App {
             .and_then(|message| message.content.media())
             .and_then(|media| media.path.clone())
         {
-            Some(path) => self.actions.push(Action::PlayVoice {
-                message: next,
-                path,
-            }),
+            Some(path) if self.open_chat.as_ref() == Some(&chat) => {
+                self.actions.push(Action::PlayVoice {
+                    message: next,
+                    path,
+                });
+            }
+            Some(path) => self.play_elsewhere(chat, &next, &path),
             None => {
                 self.voice_wanted = Some((chat.clone(), next.clone(), Instant::now()));
                 self.actions.push(Action::Download {
@@ -12403,6 +12777,34 @@ impl App {
                     message: next,
                 });
             }
+        }
+    }
+
+    /// Plays a clip of a chat that is not on screen.
+    fn play_elsewhere(&mut self, chat: ChatId, message: &str, path: &std::path::Path) {
+        self.video.stop();
+        self.voice_wanted = None;
+        self.cancel_sticker_sound();
+        let speed = self.voice_speed_for(Some(message));
+        self.player.set_speed(speed);
+        if let Err(error) = self.player.toggle(message, path) {
+            self.toast_error(error);
+            return;
+        }
+        self.voice_chat = Some(chat.clone());
+        self.voice_clip_chat = Some(chat);
+    }
+
+    /// The floating player's button: the next unheard voice message now.
+    fn skip_voice(&mut self) {
+        let Some(current) = self.player.current().map(str::to_owned) else {
+            return;
+        };
+        if let Some(chat) = self.voice_clip_chat.clone()
+            && self.next_voice_after(&chat, &current).is_some()
+        {
+            self.player.stop();
+            self.continue_voice(&current);
         }
     }
 
@@ -12693,12 +13095,17 @@ impl App {
                     return;
                 }
                 let quoting = self.reply_to.take();
-                self.backend.send(Command::SendVoice {
-                    chat,
+                let command = Command::SendVoice {
+                    chat: chat.clone(),
                     samples,
-                    quoting,
-                });
-                self.follow_sent_chat();
+                    quoting: quoting.clone(),
+                };
+                if self.settings.mods.undo_send {
+                    self.dispatch_send(chat, vec![command], String::new(), Vec::new(), quoting);
+                } else {
+                    self.backend.send(command);
+                    self.follow_sent_chat();
+                }
             }
             Err(error) => self.recording_failed(&error),
         }
@@ -12727,6 +13134,7 @@ impl App {
     pub fn frame_ui(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let ctx = &ctx;
+        crate::theme::set_rtl(ctx, self.locale == crate::i18n::Locale::Arabic);
         // Some window managers leave a new window behind the last app (#755).
         if std::mem::take(&mut self.wants_focus) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
@@ -12741,6 +13149,11 @@ impl App {
             .lock()
             .unwrap_or_else(|p| p.into_inner()) = None;
         self.apply_theme(ctx);
+        if let Some(right) = self.pending_snap
+            && crate::side_by_side::snap(ctx, right)
+        {
+            self.pending_snap = None;
+        }
         let user_input = ctx.input(|input| input.events.iter().any(is_user_input));
         if user_input {
             self.app_lock.note_input();
@@ -13277,6 +13690,8 @@ impl App {
     }
 
     pub fn shutdown(&mut self) {
+        // What is still waiting was meant to go.
+        self.flush_held(true);
         self.call_tones.set(None);
         self.save_state();
         self.flush_open_draft();
@@ -13915,6 +14330,10 @@ fn notification_eligible(chat: &Chat, now: i64, message_at: i64) -> bool {
 }
 
 mod calls;
+mod heads;
+mod mods;
+mod reminders;
+mod transcribe;
 pub use calls::CallPerson;
 
 /// The composer characters in `start..end`, if the range is a real one.
@@ -16337,6 +16756,29 @@ mod tests {
         app.accounts.push(second);
         app.active = 0;
         (app, commands)
+    }
+
+    #[test]
+    fn a_held_message_leaves_only_when_flushed() {
+        let directory = tempfile::tempdir().unwrap();
+        let (mut app, mut commands) = two_accounts(directory.path());
+        app.switch_account(&AccountId::parse("2").unwrap());
+        app.settings.mods.undo_send = true;
+        let _ = std::iter::from_fn(|| commands.try_recv().ok()).count();
+        app.dispatch_send(
+            "1@s.whatsapp.net".into(),
+            vec![Command::FetchBlocklist],
+            "hello".into(),
+            Vec::new(),
+            None,
+        );
+        assert!(commands.try_recv().is_err());
+        assert_eq!(app.held_summary().map(|held| held.count), Some(1));
+        app.flush_held(false);
+        assert!(commands.try_recv().is_err());
+        app.flush_held(true);
+        assert!(matches!(commands.try_recv(), Ok(Command::FetchBlocklist)));
+        assert!(app.held_summary().is_none());
     }
 
     /// A chat for the unread lists, `unread` messages waiting, last active
@@ -20493,6 +20935,7 @@ mod tests {
                 .lock()
                 .unwrap_or_else(|p| p.into_inner())
                 .push(crate::notify::Click {
+                    reply: None,
                     target: crate::notify::NotificationTarget {
                         account: crate::model::AccountId::first(),
                         chat: "1@s.whatsapp.net".into(),
@@ -21492,6 +21935,7 @@ mod tests {
         app.maybe_download_update();
         assert!(matches!(app.update_download, DownloadState::Idle));
         app.settings.download_updates_automatically = true;
+        app.settings.check_for_updates = true;
         app.maybe_download_update();
         assert!(matches!(
             app.update_download,

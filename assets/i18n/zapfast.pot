@@ -3871,3 +3871,222 @@ msgstr ""
 #: src/a11y.rs:362
 msgid "not sent"
 msgstr ""
+
+msgid "Privacy mode"
+msgstr ""
+
+msgid "Hides names and messages until the pointer is over them. Ctrl+Shift+H."
+msgstr ""
+
+msgid "Quick replies"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Reply text"
+msgstr ""
+
+msgid "Gemini API key"
+msgstr ""
+
+msgid "For transcribing voice messages. A recording is sent to Google only when you choose Transcribe."
+msgstr ""
+
+msgid "Add your Gemini API key in Settings first"
+msgstr ""
+
+msgid "Transcribing…"
+msgstr ""
+
+msgid "Transcript"
+msgstr ""
+
+msgid "Transcribe"
+msgstr ""
+
+msgid "Remind me in 1 hour"
+msgstr ""
+
+msgid "Remind me tomorrow"
+msgstr ""
+
+msgid "Reminder set"
+msgstr ""
+
+msgid "Reminder about a message"
+msgstr ""
+
+msgid "Glass"
+msgstr ""
+
+msgid "Blurs what is behind the window, like the iPhone's glass. Restart ZapFast if it stays solid."
+msgstr ""
+
+msgid "Open side by side"
+msgstr ""
+
+msgid "Your reply was not sent"
+msgstr ""
+
+msgid "All accounts"
+msgstr ""
+
+msgid "Waiting for your reply"
+msgstr ""
+
+msgid "All chats"
+msgstr ""
+
+msgid "Search every account"
+msgstr ""
+
+msgid "No unread chats"
+msgstr ""
+
+msgid "New messages from every account appear here."
+msgstr ""
+
+msgid "Nobody is waiting"
+msgstr ""
+
+msgid "Messages you have not answered appear here."
+msgstr ""
+
+msgid "No chats found"
+msgstr ""
+
+msgid "Try another name or word."
+msgstr ""
+
+msgid "Back to the full window"
+msgstr ""
+
+msgid "Small window on top"
+msgstr ""
+
+msgid "Summarize with Gemini…"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Summarize this chat?"
+msgstr ""
+
+msgid "The latest messages and the senders' names are sent to Google Gemini. On a free key Google may use them to improve its models, so leave sensitive chats out."
+msgstr ""
+
+msgid "Send and summarize"
+msgstr ""
+
+msgid "Private note. Only you see it."
+msgstr ""
+
+msgid "All chats in every account"
+msgstr ""
+
+msgid "Quiet hours"
+msgstr ""
+
+msgid "No notifications from this number between these hours. Calls still ring."
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "Account colour"
+msgstr ""
+
+msgid "Tells your numbers apart. Press it again to clear."
+msgstr ""
+
+msgid "No messages to summarize"
+msgstr ""
+
+msgid "Summarizing…"
+msgstr ""
+
+msgid "Chat heads"
+msgstr ""
+
+msgid "A new message floats as a round picture over other programs. Press it to chat, or drag it onto the cross to remove it."
+msgstr ""
+
+msgid "Open as a chat head"
+msgstr ""
+
+msgid "MOD"
+msgstr ""
+
+msgid "Undo send"
+msgstr ""
+
+msgid "A message waits before it leaves, and Undo takes it back without a trace."
+msgstr ""
+
+msgid "Undo time"
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "Blur while sharing the screen"
+msgstr ""
+
+msgid "Hides names and messages when a screen share or recording starts. Not every program can be noticed."
+msgstr ""
+
+msgid "Invisible to screen capture"
+msgstr ""
+
+msgid "ZapFast's windows do not appear in any share, recording or screenshot."
+msgstr ""
+
+msgid "Floating voice player"
+msgstr ""
+
+msgid "A small player that moves with you, and plays voice messages one after another."
+msgstr ""
+
+msgid "Drop files on a chat head"
+msgstr ""
+
+msgid "Drag a file from anywhere onto a head, and it waits in that chat ready to send."
+msgstr ""
+
+msgid "Chat heads zoom"
+msgstr ""
+
+msgid "The floating chat grows out of its head."
+msgstr ""
+
+msgid "Island"
+msgstr ""
+
+msgid "A small glass bar at the top of the screen shows a new message or the voice playing."
+msgstr ""
+
+msgid "Quick chat switch"
+msgstr ""
+
+msgid "Ctrl+Alt+Space from any program, type a name, and press Enter."
+msgstr ""
+
+msgid "Glass menus"
+msgstr ""
+
+msgid "Menus blur and bend what is behind them."
+msgstr ""
+
+msgid "Voice message or attachment"
+msgstr ""
+
+msgid "Sending in {} s"
+msgstr ""
+
+msgid "Undo"
+msgstr ""

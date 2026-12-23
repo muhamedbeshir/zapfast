@@ -33,6 +33,8 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             ui.set_width(match dialog {
                 Dialog::Shortcuts => shortcuts_width(ui.ctx().content_rect().width()),
                 Dialog::About => 380.0,
+                Dialog::Transcript(_) | Dialog::Summary(_) => 420.0,
+                Dialog::ConfirmSummary(_) => 380.0,
                 Dialog::ConfirmUnlink => 380.0,
                 Dialog::ConfirmRemoveAccount(_) => 380.0,
                 Dialog::ConfirmClearMediaCache(_) => 380.0,
@@ -95,6 +97,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 Dialog::Labels => super::labels::manager(app, ui, &palette),
                 Dialog::Shortcuts => shortcuts(app, ui),
                 Dialog::About => about(app, ui),
+                Dialog::Transcript(text) => words(app, ui, "Transcript", &text),
+                Dialog::Summary(text) => words(app, ui, "Summary", &text),
+                Dialog::ConfirmSummary(chat) => confirm_summary(app, ui, &chat),
                 Dialog::ConfirmUnlink => confirm_unlink(app, ui),
                 Dialog::ConfirmRemoveAccount(id) => confirm_remove(app, ui, id),
                 Dialog::ConfirmClearMediaCache(id) => confirm_clear_media(app, ui, id),
@@ -1081,6 +1086,53 @@ fn shortcuts(app: &mut App, ui: &mut egui::Ui) {
         .changed()
     {
         app.actions.push(Action::SetShortcutHints(hints));
+    }
+}
+
+/// A voice message's words or a chat's summary, to read or copy.
+fn words(app: &mut App, ui: &mut egui::Ui, heading: &str, text: &str) {
+    let palette = app.palette;
+    let heading = match heading {
+        "Summary" => crate::i18n::gettext(app.locale, "Summary"),
+        _ => crate::i18n::gettext(app.locale, "Transcript"),
+    };
+    title(ui, app, &heading);
+    egui::ScrollArea::vertical()
+        .max_height(320.0)
+        .show(ui, |ui| {
+            theme::paragraph(ui, text, theme::regular(14.0), palette.text);
+        });
+    ui.add_space(8.0);
+    let label = crate::i18n::gettext(app.locale, "Copy text");
+    if theme::pill_button(ui, &palette, &label, false).clicked() {
+        app.actions
+            .push(crate::model::Action::CopyText(text.to_owned()));
+    }
+}
+
+/// What a summary sends away, said before it is sent.
+fn confirm_summary(app: &mut App, ui: &mut egui::Ui, chat: &str) {
+    let palette = app.palette;
+    let locale = app.locale;
+    title(
+        ui,
+        app,
+        &crate::i18n::gettext(locale, "Summarize this chat?"),
+    );
+    theme::paragraph(
+        ui,
+        crate::i18n::gettext(
+            locale,
+            "The latest messages and the senders' names are sent to Google Gemini. On a free key Google may use them to improve its models, so leave sensitive chats out.",
+        ),
+        theme::regular(13.5),
+        palette.text,
+    );
+    ui.add_space(10.0);
+    let label = crate::i18n::gettext(locale, "Send and summarize");
+    if theme::pill_button(ui, &palette, &label, true).clicked() {
+        app.actions.push(Action::CloseDialog);
+        app.actions.push(Action::Summarize(chat.to_owned()));
     }
 }
 

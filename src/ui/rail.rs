@@ -10,7 +10,7 @@ use egui::{Frame, Margin, Rect, Sense, Vec2, vec2};
 
 use crate::app::App;
 use crate::i18n::gettext;
-use crate::model::{Action, Page};
+use crate::model::{Action, CombinedKind, Page};
 use crate::theme::{self, Icon, Palette};
 
 use super::focus::{Stop, TabStop};
@@ -100,6 +100,10 @@ pub enum Destination {
     Communities,
     /// The unread chats of every account, with a second account linked.
     AllUnread,
+    /// People waiting for a reply, in every account.
+    Waiting,
+    /// Every account's chats, with one search over them.
+    AllChats,
     Starred,
     Archived,
     Locked,
@@ -111,12 +115,15 @@ impl Destination {
     pub fn lit(self, app: &App) -> bool {
         let every = app.page == Page::Chats && app.show_all_unread;
         let chats = app.page == Page::Chats && !app.show_starred && !every;
+        let kind = app.combined;
         match self {
             Self::Chats => chats && !app.show_archived && !app.locked_folder_open(),
             Self::Calls => app.page == Page::Calls,
             Self::Updates => app.page == Page::Updates,
             Self::Communities => app.page == Page::Communities,
-            Self::AllUnread => every,
+            Self::AllUnread => every && kind == CombinedKind::Unread,
+            Self::Waiting => every && kind == CombinedKind::Waiting,
+            Self::AllChats => every && kind == CombinedKind::Chats,
             Self::Starred => app.page == Page::Chats && app.show_starred && !every,
             Self::Archived => chats && app.show_archived,
             Self::Locked => chats && app.locked_folder_open(),
@@ -128,7 +135,7 @@ impl Destination {
     /// archived and Locked while chats are locked, as their chips used to.
     pub fn offered(self, app: &App) -> bool {
         match self {
-            Self::AllUnread => app.offers_all_unread(),
+            Self::AllUnread | Self::Waiting | Self::AllChats => app.offers_all_unread(),
             Self::Archived => app.archived_count() > 0 || app.show_archived,
             Self::Locked => app.locked_count() > 0 || app.locked_folder_open(),
             _ => true,
@@ -141,7 +148,8 @@ impl Destination {
         let mut actions = Vec::new();
         // Every other destination but Settings leaves every account's
         // unread chats, which are not a toggle either.
-        if app.show_all_unread && !matches!(self, Self::AllUnread | Self::Settings) {
+        let combined = matches!(self, Self::AllUnread | Self::Waiting | Self::AllChats);
+        if app.show_all_unread && !combined && self != Self::Settings {
             actions.push(Action::ShowAllUnread(false));
         }
         let to_chats = |actions: &mut Vec<Action>| {
@@ -180,6 +188,16 @@ impl Destination {
             Self::AllUnread => {
                 if !self.lit(app) {
                     actions.push(Action::ShowAllUnread(true));
+                }
+            }
+            Self::Waiting => {
+                if !self.lit(app) {
+                    actions.push(Action::ShowCombined(CombinedKind::Waiting));
+                }
+            }
+            Self::AllChats => {
+                if !self.lit(app) {
+                    actions.push(Action::ShowCombined(CombinedKind::Chats));
                 }
             }
             Self::Starred => {
@@ -224,7 +242,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, hidden: bool) {
     let title_bar = !hidden && buttons_row(ui.ctx(), hidden, strip) > 0.0;
     // Its own panel id: sharing the list's would hand that resizable panel
     // this narrow width, and it would save it as the list's width.
-    let panel = egui::Panel::left("chat-rail")
+    let panel = theme::start_panel(ui.ctx(), "chat-rail")
         .resizable(false)
         .exact_size(WIDTH)
         .show_separator_line(false)
@@ -262,6 +280,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, hidden: bool) {
         }
         let bottom: Vec<Destination> = [
             Destination::AllUnread,
+            Destination::Waiting,
+            Destination::AllChats,
             Destination::Starred,
             Destination::Archived,
             Destination::Locked,
@@ -442,6 +462,16 @@ fn destination_button(
                 gettext(app.locale, "Unread in every account").into_owned(),
             )
         }
+        Destination::Waiting => (
+            Icon::Reply,
+            Stop::Waiting,
+            gettext(app.locale, "Waiting for your reply").into_owned(),
+        ),
+        Destination::AllChats => (
+            Icon::MessageCircle,
+            Stop::AllChats,
+            gettext(app.locale, "All chats in every account").into_owned(),
+        ),
         Destination::Starred => (
             Icon::Star,
             Stop::Starred,

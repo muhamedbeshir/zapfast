@@ -29,6 +29,7 @@ pub(crate) mod overlay;
 pub mod pane;
 pub mod picker;
 pub mod polls;
+mod quick_replies;
 pub mod rail;
 pub mod settings;
 pub mod update;
@@ -45,6 +46,7 @@ use crate::model::{Action, Page, SidebarDisplayMode, ToastKind};
 use crate::theme::{self, Icon};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
+    widgets::set_glass_menus(app.settings.mods.glass_menus);
     let ctx = ui.ctx().clone();
     let ctx = &ctx;
     track_keyboard_focus(ctx);
@@ -113,6 +115,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         NarrowView::Detail
     });
     let slide = narrow_slide(ctx, view);
+    accounts::tabs(app, ui);
     // A call the reader stepped away from keeps a strip along the bottom.
     call::strip(app, ui);
     match slide {
@@ -131,6 +134,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     viewfinder::show(app, ctx);
     overlay::finish(ctx);
     drop_target(app, ctx);
+    voice_bar::floating(app, ctx);
+    held_bar(app, ctx);
     toasts(app, ctx);
     focus_ring(app, ctx);
     announce(app, ctx);
@@ -701,6 +706,66 @@ pub fn composer_rect_id() -> egui::Id {
 /// Stable id of a toast's close button, used by interaction tests.
 pub fn toast_close_id(index: usize) -> egui::Id {
     egui::Id::unique(("toast-close", index))
+}
+
+/// A message still waiting to leave: its words, the seconds left, and Undo.
+fn held_bar(app: &mut App, ctx: &egui::Context) {
+    let Some(held) = app.held_summary() else {
+        return;
+    };
+    let palette = app.palette;
+    let locale = app.locale;
+    let composer = ctx.data(|data| data.get_temp::<egui::Rect>(composer_rect_id()));
+    let screen = ctx.content_rect();
+    let (center, bottom) = composer.map_or((screen.center().x, screen.bottom() - 20.0), |rect| {
+        (rect.center().x, rect.top() - 10.0)
+    });
+    let words = if held.words.is_empty() {
+        crate::i18n::gettext(locale, "Voice message or attachment").into_owned()
+    } else {
+        held.words.replace(['\n', '\r'], " ")
+    };
+    let mut label =
+        crate::i18n::gettext(locale, "Sending in {} s").replace("{}", &held.seconds.to_string());
+    if held.count > 1 {
+        label = format!("{label} (+{})", held.count - 1);
+    }
+    let mut undo = false;
+    egui::Area::new(egui::Id::unique("held-send"))
+        .pivot(Align2::CENTER_BOTTOM)
+        .fixed_pos(egui::pos2(center, bottom))
+        .order(egui::Order::Foreground)
+        .show(ctx, |ui| {
+            widgets::menu_frame(&palette).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 12.0;
+                    theme::text(ui, &label, theme::medium(13.0), palette.secondary);
+                    let font = theme::regular(13.5);
+                    let text = widgets::line(
+                        ui,
+                        &crate::markup::plain(&words, &[]),
+                        font,
+                        palette.text,
+                        (screen.width() - 320.0).clamp(60.0, 240.0),
+                        1,
+                    );
+                    let (rect, _) = ui.allocate_exact_size(text.size(), egui::Sense::hover());
+                    text.paint(ui, rect.min, palette.text);
+                    undo = theme::soft_button(
+                        ui,
+                        &palette,
+                        None,
+                        &crate::i18n::gettext(locale, "Undo"),
+                        false,
+                    )
+                    .clicked();
+                });
+            });
+        });
+    if undo {
+        app.actions.push(Action::UndoSend);
+    }
+    ctx.request_repaint_after(std::time::Duration::from_millis(200));
 }
 
 fn toasts(app: &mut App, ctx: &egui::Context) {

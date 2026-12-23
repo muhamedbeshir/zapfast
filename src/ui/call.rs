@@ -692,8 +692,9 @@ fn device_menu(
     let mut actions = Vec::new();
     egui::Popup::menu(&arrow)
         .width(260.0)
-        .frame(widgets::menu_frame(palette))
+        .frame(widgets::popup_frame(palette))
         .show(|ui| {
+            widgets::menu_glass(ui, palette);
             theme::text(ui, title.as_ref(), theme::medium(12.0), palette.secondary);
             let check = |selected: bool| selected.then_some(Icon::Check);
             if widgets::menu_item(ui, palette, check(current.is_none()), &default_label) {

@@ -51,10 +51,19 @@ pub fn clear_color(window: egui::Color32) -> egui::Color32 {
     }
 }
 
+/// Whether the window's material is the clearer, blurring glass.
+static GLASS: AtomicBool = AtomicBool::new(false);
+
+/// Chooses between Mica and Acrylic for the next [`apply`].
+pub fn set_glass(glass: bool) {
+    GLASS.store(glass, Ordering::Relaxed);
+}
+
 /// Gives the window its material while `palette` wants one, takes it away
 /// otherwise, and records which for [`active`]. Cheap to call every frame.
 pub fn apply(frame: &eframe::Frame, palette: &crate::theme::Palette, transparent: bool) {
-    let wanted = palette.vibrant() && transparent;
+    // A true-black window shows nothing of the desktop through it.
+    let wanted = palette.vibrant() && transparent && palette.window != egui::Color32::BLACK;
     ACTIVE.store(platform::apply(frame, palette, wanted), Ordering::Relaxed);
 }
 
@@ -77,8 +86,8 @@ mod platform {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::Graphics::Dwm::{
-        DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,
-        DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+        DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
+        DWMWA_USE_IMMERSIVE_DARK_MODE, DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
     };
     use windows::Win32::UI::Controls::MARGINS;
     use windows::core::BOOL;
@@ -91,7 +100,7 @@ mod platform {
 
     /// The window last given a backdrop, whether it was dark, and whether
     /// Windows accepted it, so DWM is asked only when something changes.
-    static APPLIED: Mutex<Option<(isize, bool, bool, bool)>> = Mutex::new(None);
+    static APPLIED: Mutex<Option<(isize, bool, bool, bool, bool)>> = Mutex::new(None);
 
     pub fn apply(frame: &eframe::Frame, palette: &crate::theme::Palette, wanted: bool) -> bool {
         let Ok(handle) = frame.window_handle() else {
@@ -101,10 +110,11 @@ mod platform {
             return false;
         };
         let hwnd = HWND(handle.hwnd.get() as *mut _);
-        let key = (handle.hwnd.get(), wanted, palette.dark);
+        let glass = super::GLASS.load(std::sync::atomic::Ordering::Relaxed);
+        let key = (handle.hwnd.get(), wanted, palette.dark, glass);
         let mut applied = APPLIED.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some((window, was_wanted, dark, accepted)) = *applied
-            && (window, was_wanted, dark) == key
+        if let Some((window, was_wanted, dark, was_glass, accepted)) = *applied
+            && (window, was_wanted, dark, was_glass) == key
         {
             return accepted;
         }
@@ -118,7 +128,9 @@ mod platform {
                 (&raw const dark).cast(),
                 size_of::<BOOL>() as u32,
             );
-            let backdrop = if wanted {
+            let backdrop = if wanted && glass {
+                DWMSBT_TRANSIENTWINDOW
+            } else if wanted {
                 DWMSBT_MAINWINDOW
             } else {
                 DWMSBT_NONE
@@ -149,7 +161,7 @@ mod platform {
         if wanted && !accepted {
             log::info!("Mica is unavailable here; the Messages theme stays opaque");
         }
-        *applied = Some((key.0, key.1, key.2, accepted));
+        *applied = Some((key.0, key.1, key.2, key.3, accepted));
         accepted
     }
 }

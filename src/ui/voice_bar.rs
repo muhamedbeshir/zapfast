@@ -16,7 +16,121 @@ const BUTTON: f32 = 28.0;
 /// The line along the bottom that fills as the clip plays.
 const PROGRESS: f32 = 2.0;
 
+/// The floating player: draggable, over whatever page is open.
+pub fn floating(app: &mut App, ctx: &egui::Context) {
+    if !app.settings.mods.voice_player {
+        return;
+    }
+    let Some((chat, message)) = app.voice_elsewhere() else {
+        return;
+    };
+    let status = app.player.status(&message);
+    let palette = app.palette;
+    let locale = app.locale;
+    let title = app.voice_chat_title(&chat);
+    let screen = ctx.content_rect();
+    let width = (screen.width() - 24.0).min(320.0);
+    let mut action = None;
+    egui::Area::new(egui::Id::unique("voice-player"))
+        .default_pos(pos2(screen.center().x - width / 2.0, screen.top() + 64.0))
+        .movable(true)
+        .constrain(true)
+        .order(egui::Order::Foreground)
+        .show(ctx, |ui| {
+            let shape = ui.painter().add(egui::Shape::Noop);
+            let inner = egui::Frame::new()
+                .inner_margin(egui::Margin::symmetric(12, 8))
+                .show(ui, |ui| {
+                    ui.set_width(width - 24.0);
+                    let button = |ui: &mut egui::Ui, icon, tip: &str| {
+                        theme::circle_button(
+                            ui,
+                            icon,
+                            BUTTON,
+                            palette.accent.gamma_multiply(0.12),
+                            palette.accent.gamma_multiply(0.22),
+                            palette.accent,
+                            tip,
+                        )
+                        .clicked()
+                    };
+                    ui.horizontal(|ui| {
+                        let playing = status.state == State::Playing;
+                        let (icon, tip) = if playing {
+                            (Icon::Pause, crate::i18n::gettext(locale, "Pause"))
+                        } else {
+                            (Icon::Play, crate::i18n::gettext(locale, "Play"))
+                        };
+                        if button(ui, icon, &tip) {
+                            action = Some(Action::ToggleVoice);
+                        }
+                        let label = widgets::line(
+                            ui,
+                            &crate::markup::plain(&title, &[]),
+                            theme::medium(13.0),
+                            palette.text,
+                            width - 24.0 - 3.0 * BUTTON - 80.0,
+                            1,
+                        );
+                        let (rect, open) = ui.allocate_exact_size(
+                            vec2(width - 24.0 - 3.0 * BUTTON - 80.0, BUTTON),
+                            Sense::click(),
+                        );
+                        label.paint(
+                            ui,
+                            pos2(rect.left(), rect.center().y - label.size().y / 2.0),
+                            palette.text,
+                        );
+                        if open.clicked() {
+                            action = Some(Action::OpenMessage {
+                                chat: chat.clone(),
+                                message: message.clone(),
+                            });
+                        }
+                        theme::text(
+                            ui,
+                            crate::util::duration(status.position.as_secs() as u32),
+                            theme::regular(12.0),
+                            palette.secondary,
+                        );
+                        if button(
+                            ui,
+                            Icon::ChevronRight,
+                            &crate::i18n::gettext(locale, "Next"),
+                        ) {
+                            action = Some(Action::NextVoice);
+                        }
+                        if button(ui, Icon::X, &crate::i18n::gettext(locale, "Stop")) {
+                            action = Some(Action::StopVoice);
+                        }
+                    });
+                    let (track, _) =
+                        ui.allocate_exact_size(vec2(width - 24.0, PROGRESS + 1.0), Sense::hover());
+                    let fraction = if status.total.is_zero() {
+                        0.0
+                    } else {
+                        (status.position.as_secs_f32() / status.total.as_secs_f32()).clamp(0.0, 1.0)
+                    };
+                    ui.painter()
+                        .rect_filled(track, 2.0, palette.accent.gamma_multiply(0.2));
+                    let mut done = track;
+                    done.set_width(track.width() * fraction);
+                    ui.painter().rect_filled(done, 2.0, palette.accent);
+                });
+            ui.painter().set(
+                shape,
+                super::glass::liquid(inner.response.rect, 20.0, palette.liquid_tint(), 0.3),
+            );
+        });
+    if let Some(action) = action {
+        app.actions.push(action);
+    }
+}
+
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
+    if app.settings.mods.voice_player {
+        return;
+    }
     let Some((chat, message)) = app.voice_elsewhere() else {
         return;
     };

@@ -59,6 +59,10 @@ pub enum ControlCommand {
     OpenChat(crate::target::Request),
     /// Opens the invite dialog for the group a link named.
     OpenInvite(String),
+    /// The global shortcut: hides the window in front, or else brings it up.
+    Toggle,
+    /// The global shortcut: brings the window up with the chat search ready.
+    QuickSwitch,
 }
 
 type Queue = Arc<Mutex<Vec<ControlCommand>>>;
@@ -110,6 +114,15 @@ pub fn acquire(dir: &Path, waker: &crate::backend::Waker, verb: &str) -> Outcome
             return fall_back(verb, || matches!(send(dir, "show"), Sent::Taken));
         }
     };
+    // A second profile's slot is its own: the usual copy, which holds the
+    // fixed port and the shortcut, is not a copy of it.
+    if crate::side_by_side::is_secondary() {
+        return Outcome::Only(Guard {
+            commands,
+            legacy: None,
+            _claim: claim,
+        });
+    }
     // A copy from before the lock only knows `show` and `ping`. Anything else
     // asked of one surfaces its window rather than running a second ZapFast
     // beside it.
@@ -122,6 +135,7 @@ pub fn acquire(dir: &Path, waker: &crate::backend::Waker, verb: &str) -> Outcome
         };
     }
     let legacy = listen_legacy(Arc::clone(&commands), waker.clone()).err();
+    crate::hotkey::start(Arc::clone(&commands), waker.clone());
     Outcome::Only(Guard {
         commands,
         legacy,

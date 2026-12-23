@@ -249,7 +249,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             ui.scope_builder(
                 egui::UiBuilder::new()
                     .max_rect(column)
-                    .layout(Layout::top_down(Align::Min)),
+                    .layout(Layout::top_down(theme::lead(ui.ctx()))),
                 |ui| {
                     ui.set_width(width);
                     ui.add_space(room.top);
@@ -450,6 +450,22 @@ fn sections(app: &App) -> Vec<Section> {
         },
     );
     appearance.row(translated(locale, "Language"), "", language_picker);
+    appearance.toggle(
+        translated(locale, "Privacy mode"),
+        translated(
+            locale,
+            "Hides names and messages until the pointer is over them. Ctrl+Shift+H.",
+        ),
+        |settings| &mut settings.privacy_mode,
+    );
+    appearance.toggle(
+        translated(locale, "Glass"),
+        translated(
+            locale,
+            "Blurs what is behind the window, like the iPhone's glass. Restart ZapFast if it stays solid.",
+        ),
+        |settings| &mut settings.glass,
+    );
     // macOS keeps its own traffic lights over ZapFast's headers.
     if cfg!(any(windows, target_os = "linux")) {
         appearance.row(
@@ -461,6 +477,29 @@ fn sections(app: &App) -> Vec<Section> {
             custom_titlebar_switch,
         );
     }
+
+    let mut replies = Section::new(translated(locale, "Quick replies"));
+    replies.block(vec![translated(locale, "Quick replies")], |ui, app| {
+        super::quick_replies::editor(app, ui)
+    });
+
+    replies.row(
+        translated(locale, "Gemini API key"),
+        translated(
+            locale,
+            "For transcribing voice messages. A recording is sent to Google only when you choose Transcribe.",
+        ),
+        |ui, app| {
+            let response = ui.add(
+                egui::TextEdit::singleline(&mut app.settings.gemini_key)
+                    .password(true)
+                    .desired_width(180.0),
+            );
+            if response.changed() {
+                app.actions.push(Action::SettingsChanged);
+            }
+        },
+    );
 
     let mut chats = Section::new(translated(locale, "Chats"));
     chats.toggle(
@@ -552,6 +591,16 @@ fn sections(app: &App) -> Vec<Section> {
     );
 
     let mut notifications = Section::new(translated(locale, "Notifications"));
+    notifications.block(
+        vec![
+            translated(locale, "Quiet hours"),
+            translated(locale, "Account colour"),
+        ],
+        |ui, app| {
+            quiet_hours(ui, app);
+            account_color(ui, app);
+        },
+    );
     notifications.account_toggle(
         translated(locale, "Desktop notifications"),
         translated(
@@ -961,9 +1010,13 @@ fn sections(app: &App) -> Vec<Section> {
         |ui, app| about(app, ui),
     );
 
+    let mods = mod_section(locale);
+
     vec![
         appearance,
+        mods,
         chats,
+        replies,
         notifications,
         devices,
         privacy,
@@ -972,6 +1025,136 @@ fn sections(app: &App) -> Vec<Section> {
         files,
         about_section,
     ]
+}
+
+/// The extras of this build, each with its own switch.
+fn mod_section(locale: crate::i18n::Locale) -> Section {
+    let mut mods = Section::new(translated(locale, "MOD"));
+    mods.toggle(
+        translated(locale, "Undo send"),
+        translated(
+            locale,
+            "A message waits before it leaves, and Undo takes it back without a trace.",
+        ),
+        |settings| &mut settings.mods.undo_send,
+    );
+    mods.row(translated(locale, "Undo time"), "", undo_time);
+    if cfg!(windows) {
+        mods.toggle(
+            translated(locale, "Blur while sharing the screen"),
+            translated(
+                locale,
+                "Hides names and messages when a screen share or recording starts. Not every program can be noticed.",
+            ),
+            |settings| &mut settings.mods.blur_on_share,
+        );
+        mods.toggle(
+            translated(locale, "Invisible to screen capture"),
+            translated(
+                locale,
+                "ZapFast's windows do not appear in any share, recording or screenshot.",
+            ),
+            |settings| &mut settings.mods.hide_from_capture,
+        );
+    }
+    mods.toggle(
+        translated(locale, "Floating voice player"),
+        translated(
+            locale,
+            "A small player that moves with you, and plays voice messages one after another.",
+        ),
+        |settings| &mut settings.mods.voice_player,
+    );
+    if cfg!(windows) {
+        mods.toggle(
+            translated(locale, "Chat heads"),
+            translated(
+                locale,
+                "A new message floats as a round picture over other programs. Press it to chat, or drag it onto the cross to remove it.",
+            ),
+            |settings| &mut settings.chat_heads,
+        );
+        mods.toggle(
+            translated(locale, "Drop files on a chat head"),
+            translated(
+                locale,
+                "Drag a file from anywhere onto a head, and it waits in that chat ready to send.",
+            ),
+            |settings| &mut settings.mods.drop_on_head,
+        );
+        mods.toggle(
+            translated(locale, "Chat heads zoom"),
+            translated(locale, "The floating chat grows out of its head."),
+            |settings| &mut settings.mods.head_zoom,
+        );
+        mods.toggle(
+            translated(locale, "Island"),
+            translated(
+                locale,
+                "A small glass bar at the top of the screen shows a new message or the voice playing.",
+            ),
+            |settings| &mut settings.mods.island,
+        );
+        mods.toggle(
+            translated(locale, "Quick chat switch"),
+            translated(
+                locale,
+                "Ctrl+Alt+Space from any program, type a name, and press Enter.",
+            ),
+            |settings| &mut settings.mods.quick_switch,
+        );
+    }
+    mods.toggle(
+        translated(locale, "Glass menus"),
+        translated(locale, "Menus blur and bend what is behind them."),
+        |settings| &mut settings.mods.glass_menus,
+    );
+    mods
+}
+
+/// How long a message waits before it leaves.
+fn undo_time(ui: &mut egui::Ui, app: &mut App) {
+    let palette = app.palette;
+    let seconds = app.settings.mods.undo_seconds;
+    let mut next = seconds;
+    if theme::icon_button(
+        ui,
+        Icon::Plus,
+        16.0,
+        palette.secondary,
+        palette.text,
+        &crate::i18n::gettext(app.locale, "Larger"),
+    )
+    .clicked()
+    {
+        next = seconds.saturating_add(if seconds >= 10 { 5 } else { 1 });
+    }
+    theme::text(
+        ui,
+        crate::i18n::gettext(app.locale, "{} s").replace("{}", &seconds.to_string()),
+        theme::medium(13.5),
+        palette.text,
+    );
+    if theme::icon_button(
+        ui,
+        Icon::Minus,
+        16.0,
+        palette.secondary,
+        palette.text,
+        &crate::i18n::gettext(app.locale, "Smaller"),
+    )
+    .clicked()
+    {
+        next = seconds.saturating_sub(if seconds > 10 { 5 } else { 1 });
+    }
+    let next = next.clamp(
+        *crate::settings::UNDO_SECONDS.start(),
+        *crate::settings::UNDO_SECONDS.end(),
+    );
+    if next != seconds {
+        app.settings.mods.undo_seconds = next;
+        app.actions.push(Action::SettingsChanged);
+    }
 }
 
 /// The app lock: a password, how long ZapFast may go unused, and the form
@@ -1152,7 +1335,13 @@ fn keyed(text: Text) -> Text {
 /// The theme menu and the button that opens the themes folder.
 fn theme_picker(ui: &mut egui::Ui, app: &mut App) {
     let palette = app.palette;
-    ui.with_layout(egui::Layout::top_down(egui::Align::Max), |ui| {
+    // The control hugs the row's end side.
+    let end = if theme::rtl(ui.ctx()) {
+        egui::Align::Min
+    } else {
+        egui::Align::Max
+    };
+    ui.with_layout(egui::Layout::top_down(end), |ui| {
         let selected = app
             .settings
             .custom_theme
@@ -1249,13 +1438,16 @@ fn font_picker(ui: &mut egui::Ui, app: &mut App) {
     // "Inter" is a name; "System" is a word.
     let label = |choice: FontChoice| match choice {
         FontChoice::System => crate::i18n::gettext(app.locale, "System").into_owned(),
-        FontChoice::Inter => choice.label().to_owned(),
+        _ => choice.label().to_owned(),
     };
     let response = egui::ComboBox::from_id_salt("interface_font")
         .selected_text(label(selected))
         .width(200.0_f32.min(ui.available_width()))
         .show_ui(ui, |ui| {
-            for choice in FontChoice::ALL {
+            for choice in FontChoice::ALL
+                .into_iter()
+                .filter(|c| theme::font_available(*c))
+            {
                 if theme_option(ui, &palette, &label(choice), selected == choice) {
                     app.actions.push(Action::SetFont(choice));
                 }
@@ -1547,7 +1739,7 @@ fn storage_usage(ui: &mut egui::Ui, app: &mut App) {
             theme::medium(14.0),
             palette.text,
         );
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(theme::backward(ui.ctx(), Align::Center), |ui| {
             let clearing = app.storage_clearing;
             let label = crate::i18n::gettext(locale, "Clear…");
             let clear = ui
@@ -1639,7 +1831,7 @@ fn storage_bar_row(
 ) {
     ui.horizontal(|ui| {
         theme::text(ui, label, theme::medium(14.0), palette.text);
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(theme::backward(ui.ctx(), Align::Center), |ui| {
             theme::text(
                 ui,
                 format!("{count} · {}", crate::util::bytes(bytes)),
@@ -1786,7 +1978,10 @@ fn account(app: &mut App, ui: &mut egui::Ui) {
         {
             app.actions.push(Action::PickProfilePicture);
         }
-        ui.vertical(|ui| {
+        // `vertical` would claim the whole row read right to left and draw
+        // the name under the buttons.
+        let column = Layout::top_down(theme::lead(ui.ctx()));
+        ui.allocate_ui_with_layout(vec2(name_width, ACCOUNT_AVATAR), column, |ui| {
             ui.set_width(name_width);
             if let Some((draft_name, draft_about)) = &mut draft {
                 submitted |= profile_field(
@@ -1838,7 +2033,7 @@ fn account(app: &mut App, ui: &mut egui::Ui) {
             }
         });
         if beside {
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.with_layout(theme::backward(ui.ctx(), Align::Center), |ui| {
                 // Right to left: the last button is the rightmost.
                 for (icon, label, action) in buttons.iter().rev() {
                     if theme::soft_button(ui, &palette, Some(*icon), label, false).clicked() {
@@ -2040,6 +2235,89 @@ fn toggle(
     }
 }
 
+/// When this number's notifications rest.
+fn quiet_hours(ui: &mut egui::Ui, app: &mut App) {
+    let palette = app.palette;
+    let locale = app.locale;
+    let mut settings = app.account().settings.clone();
+    let before = settings.clone();
+    widgets::setting_row(
+        ui,
+        &palette,
+        &crate::i18n::gettext(locale, "Quiet hours"),
+        &crate::i18n::gettext(
+            locale,
+            "No notifications from this number between these hours. Calls still ring.",
+        ),
+        |ui| {
+            let response = widgets::switch(ui, &mut settings.quiet);
+            theme::reveal_focus(&response);
+        },
+    );
+    if settings.quiet {
+        for (label, hour) in [
+            (
+                crate::i18n::gettext(locale, "From"),
+                &mut settings.quiet_from,
+            ),
+            (crate::i18n::gettext(locale, "To"), &mut settings.quiet_to),
+        ] {
+            widgets::setting_row(ui, &palette, &label, "", |ui| {
+                if theme::soft_button(ui, &palette, None, "+", false).clicked() {
+                    *hour = (*hour + 1) % 24;
+                }
+                ui.label(format!("{hour:02}:00"));
+                if theme::soft_button(ui, &palette, None, "−", false).clicked() {
+                    *hour = (*hour + 23) % 24;
+                }
+            });
+        }
+    }
+    if settings != before {
+        app.account_mut().settings = settings;
+        app.account_mut().mark_settings_dirty();
+    }
+}
+
+/// The colour this number is told apart by.
+fn account_color(ui: &mut egui::Ui, app: &mut App) {
+    let palette = app.palette;
+    let locale = app.locale;
+    let current = app.account().settings.color;
+    let mut chosen = current;
+    widgets::setting_row(
+        ui,
+        &palette,
+        &crate::i18n::gettext(locale, "Account colour"),
+        &crate::i18n::gettext(locale, "Tells your numbers apart. Press it again to clear."),
+        |ui| {
+            for (index, color) in theme::ACCOUNT_COLORS.iter().enumerate().rev() {
+                let index = index as u8;
+                let (rect, response) =
+                    ui.allocate_exact_size(egui::vec2(26.0, 26.0), egui::Sense::click());
+                ui.painter().circle_filled(rect.center(), 10.0, *color);
+                if current == Some(index) {
+                    ui.painter().circle_stroke(
+                        rect.center(),
+                        12.0,
+                        egui::Stroke::new(2.0, palette.text),
+                    );
+                }
+                if response
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .clicked()
+                {
+                    chosen = (current != Some(index)).then_some(index);
+                }
+            }
+        },
+    );
+    if chosen != current {
+        app.account_mut().settings.color = chosen;
+        app.account_mut().mark_settings_dirty();
+    }
+}
+
 fn account_toggle(
     ui: &mut egui::Ui,
     app: &mut App,
@@ -2150,7 +2428,12 @@ fn privacy_control(ui: &mut egui::Ui, app: &mut App, kind: PrivacyKind) {
     let selected = current.map_or(Cow::Borrowed("\u{2014}"), |choice| choice.label(locale));
     let pending = app.account_privacy.pending(kind);
     ui.add_enabled_ui(!pending, |ui| {
-        ui.with_layout(egui::Layout::top_down(egui::Align::Max), |ui| {
+        let end = if theme::rtl(ui.ctx()) {
+            egui::Align::Min
+        } else {
+            egui::Align::Max
+        };
+        ui.with_layout(egui::Layout::top_down(end), |ui| {
             let salt = format!("privacy_{}", kind.wire_name());
             let response = egui::ComboBox::from_id_salt(salt)
                 .selected_text(" ")

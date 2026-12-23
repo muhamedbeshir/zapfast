@@ -1891,3 +1891,8 @@ mod international_phone_tests {
         assert_eq!(read("02 1234 5678", None), None);
     }
 }
+
+/// The local hour of `unix_seconds`, 0 to 23.
+pub fn hour(unix_seconds: i64) -> u8 {
+    zoned(unix_seconds).map_or(0, |when| when.hour().unsigned_abs())
+}

@@ -29,9 +29,9 @@ pub(crate) fn unhex(value: &str) -> Option<Vec<u8>> {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ThemeChoice {
+    #[default]
     Dark,
     Light,
-    #[default]
     System,
     /// macOS's greys, light or dark as the system is, with bubbles shaped as
     /// Messages draws them.
@@ -74,15 +74,29 @@ pub enum FontChoice {
     System,
     /// The bundled Inter, the same on every machine.
     Inter,
+    /// Thmanyah Sans, Cairo, and Apple's San Francisco (SF Pro with SF
+    /// Arabic), read from the `fonts` folder beside the settings.
+    Thmanyah,
+    Cairo,
+    Apple,
 }
 
 impl FontChoice {
-    pub const ALL: [FontChoice; 2] = [Self::System, Self::Inter];
+    pub const ALL: [FontChoice; 5] = [
+        Self::System,
+        Self::Inter,
+        Self::Thmanyah,
+        Self::Cairo,
+        Self::Apple,
+    ];
 
     pub fn label(self) -> &'static str {
         match self {
             Self::System => "System",
             Self::Inter => "Inter",
+            Self::Thmanyah => "ثمانية",
+            Self::Cairo => "Cairo",
+            Self::Apple => "iPhone (SF)",
         }
     }
 }
@@ -415,6 +429,51 @@ pub enum NotificationSound {
     Custom(std::path::PathBuf),
 }
 
+/// The extras of this build, each with its own switch under "MOD".
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Mods {
+    /// Hold a message back for a few seconds, so it can be taken back.
+    pub undo_send: bool,
+    pub undo_seconds: u8,
+    /// Hide names and messages while the screen is shared.
+    pub blur_on_share: bool,
+    /// Leave ZapFast's windows out of screen captures altogether.
+    pub hide_from_capture: bool,
+    /// The floating voice player, playing voice messages one after another.
+    pub voice_player: bool,
+    /// Files dropped on a chat head go to its chat.
+    pub drop_on_head: bool,
+    /// Ctrl+Alt+Space from any program searches the chats.
+    pub quick_switch: bool,
+    /// The bar at the top of the screen.
+    pub island: bool,
+    /// The floating chat grows out of its head.
+    pub head_zoom: bool,
+    /// Menus drawn as glass.
+    pub glass_menus: bool,
+}
+
+pub const UNDO_SECONDS: std::ops::RangeInclusive<u8> = 2..=60;
+
+impl Default for Mods {
+    fn default() -> Self {
+        Self {
+            // Tests keep upstream behaviour unless they ask otherwise.
+            undo_send: !cfg!(test),
+            undo_seconds: 5,
+            blur_on_share: true,
+            hide_from_capture: false,
+            voice_player: !cfg!(test),
+            drop_on_head: true,
+            quick_switch: true,
+            island: true,
+            head_zoom: true,
+            glass_menus: true,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -434,6 +493,24 @@ pub struct Settings {
     /// drivers a frameless window shows a black band at the top and its
     /// clicks land below where they are drawn (Spotifast #348, #554).
     pub custom_titlebar: bool,
+    /// Hides names and messages until the pointer is over them.
+    #[serde(default)]
+    pub privacy_mode: bool,
+    /// Draws the window as blurred glass, whatever the theme.
+    #[serde(default)]
+    pub glass: bool,
+    /// Floats a round head over other programs for each chat that writes.
+    pub chat_heads: bool,
+    pub mods: Mods,
+    /// Replies the composer offers when `/name` is typed.
+    #[serde(default)]
+    pub quick_replies: Vec<QuickReply>,
+    /// Messages to be reminded about.
+    #[serde(default)]
+    pub reminders: Vec<Reminder>,
+    /// The reader's own Gemini API key, for transcribing voice messages.
+    #[serde(default)]
+    pub gemini_key: String,
     /// Interface language. `None` follows the operating system's locale.
     pub interface_language: Option<crate::i18n::Locale>,
     /// Filename of the selected local JSON palette.
@@ -678,14 +755,39 @@ impl DevicePreferences {
     }
 }
 
+/// A saved reply.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuickReply {
+    /// What is typed after the slash.
+    pub name: String,
+    pub text: String,
+}
+
+/// A message to be reminded about.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Reminder {
+    pub account: crate::model::AccountId,
+    pub chat: String,
+    pub message: String,
+    /// When, in Unix seconds.
+    pub at: i64,
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Self {
             version: SETTINGS_VERSION,
-            theme: ThemeChoice::System,
+            theme: ThemeChoice::Dark,
             messages_theme: false,
             font: FontChoice::System,
             custom_titlebar: false,
+            privacy_mode: false,
+            glass: false,
+            chat_heads: true,
+            mods: Mods::default(),
+            quick_replies: Vec::new(),
+            reminders: Vec::new(),
+            gemini_key: String::new(),
             interface_language: None,
             custom_theme: None,
             custom_theme_cache: None,
@@ -698,7 +800,8 @@ impl Default for Settings {
             send_read_receipts: true,
             send_typing: true,
             auto_download: true,
-            show_wallpaper: true,
+            // Doodles would grey the black conversation.
+            show_wallpaper: false,
             wallpaper_color: WallpaperColor::Theme,
             dark_wallpaper_color: WallpaperColor::Theme,
             wallpaper_image: None,
@@ -716,7 +819,8 @@ impl Default for Settings {
             download_folder: None,
             keep_chats_archived: true,
             proxy: String::new(),
-            check_for_updates: true,
+            // An official release would replace this modified build.
+            check_for_updates: false,
             download_updates_automatically: false,
             save_contacts_to_phone: true,
             voice_speed: 1.0,
@@ -972,6 +1076,46 @@ pub struct AccountSettings {
     /// The chip the Calls page last showed, as
     /// [`crate::model::CallFilter::key`] writes it; `None` shows every call.
     pub call_filter: Option<String>,
+    /// This number's accent colour, an index into
+    /// [`crate::theme::ACCOUNT_COLORS`]; `None` keeps the theme's.
+    pub color: Option<u8>,
+    /// Whether this number's notifications rest between two hours.
+    pub quiet: bool,
+    pub quiet_from: u8,
+    pub quiet_to: u8,
+    /// Private notes about people and groups, by chat id. Never sent.
+    pub notes: std::collections::BTreeMap<String, String>,
+}
+
+impl AccountSettings {
+    /// Whether notifications rest at `hour`, 0 to 23. A range may run past
+    /// midnight.
+    pub fn quiet_at(&self, hour: u8) -> bool {
+        let (from, to) = (self.quiet_from, self.quiet_to);
+        self.quiet
+            && if from <= to {
+                (from..to).contains(&hour)
+            } else {
+                hour >= from || hour < to
+            }
+    }
+}
+
+#[cfg(test)]
+mod quiet_hours {
+    use super::AccountSettings;
+
+    #[test]
+    fn a_range_may_run_past_midnight() {
+        let settings = AccountSettings {
+            quiet: true,
+            quiet_from: 23,
+            quiet_to: 8,
+            ..Default::default()
+        };
+        assert!(settings.quiet_at(23) && settings.quiet_at(0) && settings.quiet_at(7));
+        assert!(!settings.quiet_at(8) && !settings.quiet_at(22));
+    }
 }
 
 impl Default for AccountSettings {
@@ -988,6 +1132,11 @@ impl Default for AccountSettings {
             history_prefetch: false,
             list_filter: None,
             call_filter: None,
+            color: None,
+            quiet: false,
+            quiet_from: 23,
+            quiet_to: 8,
+            notes: Default::default(),
         }
     }
 }
@@ -1006,6 +1155,11 @@ impl AccountSettings {
             history_prefetch: false,
             list_filter: None,
             call_filter: None,
+            color: None,
+            quiet: false,
+            quiet_from: 23,
+            quiet_to: 8,
+            notes: Default::default(),
         }
     }
 
@@ -1103,17 +1257,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn theme_defaults_to_follow_system_for_new_and_missing_settings() {
-        assert_eq!(ThemeChoice::default(), ThemeChoice::System);
-        assert_eq!(Settings::default().theme, ThemeChoice::System);
+    fn theme_defaults_to_dark_for_new_and_missing_settings() {
+        assert_eq!(ThemeChoice::default(), ThemeChoice::Dark);
+        assert_eq!(Settings::default().theme, ThemeChoice::Dark);
 
         let dir = tempfile::tempdir().unwrap();
         let missing_path = dir.path().join("missing-settings.json");
-        assert_eq!(Settings::load(&missing_path).theme, ThemeChoice::System);
+        assert_eq!(Settings::load(&missing_path).theme, ThemeChoice::Dark);
 
         let path = dir.path().join("settings.json");
         std::fs::write(&path, "{}").unwrap();
-        assert_eq!(Settings::load(&path).theme, ThemeChoice::System);
+        assert_eq!(Settings::load(&path).theme, ThemeChoice::Dark);
     }
 
     /// Each theme's name goes through gettext as its own literal, so a
@@ -1231,9 +1385,9 @@ mod tests {
             serde_json::from_str(r#"{"theme":"light","future_field":1}"#).expect("parses");
         assert_eq!(parsed.theme, ThemeChoice::Light);
         assert!(parsed.enter_sends);
-        assert!(parsed.check_for_updates);
+        assert!(!parsed.check_for_updates);
         assert!(!parsed.download_updates_automatically);
-        assert!(parsed.show_wallpaper);
+        assert!(!parsed.show_wallpaper);
         assert_eq!(parsed.wallpaper_color, WallpaperColor::Theme);
         assert!(parsed.pause_other_media);
         assert_eq!(parsed.window_width, None);

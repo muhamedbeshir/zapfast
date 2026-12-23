@@ -112,7 +112,7 @@ pub(super) fn docked(
     // is the reader's, so it comes back when the window widens again.
     ui.ctx()
         .data_mut(|data| data.remove::<egui::PanelState>(id));
-    let response = egui::Panel::right(id)
+    let response = crate::theme::end_panel(ui.ctx(), id)
         .resizable(true)
         .default_size(wanted)
         .size_range(min..=max)
@@ -120,8 +120,13 @@ pub(super) fn docked(
         .frame(Frame::new().fill(palette.panel).inner_margin(Margin::ZERO))
         .show(ui, |ui| contents(app, ui));
     let rect = response.response.rect;
+    let inner_edge = if crate::theme::rtl(ui.ctx()) {
+        rect.right()
+    } else {
+        rect.left()
+    };
     ui.painter().vline(
-        rect.left(),
+        inner_edge,
         rect.y_range(),
         Stroke::new(1.0, palette.outline),
     );
@@ -142,7 +147,12 @@ pub(super) fn overlay(
 ) {
     let palette = app.palette;
     let width = width.max(MIN_WIDTH).min(region.width());
-    let rect = Rect::from_min_max(pos2(region.right() - width, region.top()), region.max);
+    let rtl = crate::theme::rtl(ctx);
+    let rect = if rtl {
+        Rect::from_min_size(region.min, vec2(width, region.height()))
+    } else {
+        Rect::from_min_max(pos2(region.right() - width, region.top()), region.max)
+    };
     // Above the conversation's header too, which a vibrant window draws on
     // a layer of its own over the messages, so the header keeps its glass.
     egui::Area::new(egui::Id::unique(id))
@@ -154,7 +164,7 @@ pub(super) fn overlay(
             Frame::new()
                 .fill(palette.panel)
                 .shadow(egui::epaint::Shadow {
-                    offset: [-4, 0],
+                    offset: [if rtl { 4 } else { -4 }, 0],
                     blur: 16,
                     spread: 0,
                     color: palette.shadow,

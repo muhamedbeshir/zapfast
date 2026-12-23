@@ -142,6 +142,11 @@ pub fn docked_id() -> egui::Id {
 /// The panel's contents. Over a narrow conversation (`overlay`) an item
 /// that goes to a message closes the panel, so the message can be seen.
 fn contents(app: &mut App, ui: &mut egui::Ui, overlay: bool) {
+    let layout = egui::Layout::top_down(crate::theme::lead(ui.ctx()));
+    ui.with_layout(layout, |ui| sections(app, ui, overlay));
+}
+
+fn sections(app: &mut App, ui: &mut egui::Ui, overlay: bool) {
     let (chat, view) = match &app.info {
         Some(info) => (info.chat.clone(), info.view),
         None => return,
@@ -349,8 +354,57 @@ fn overview(app: &mut App, ui: &mut egui::Ui, id: &str, overlay: bool) {
                 .show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 8.0;
                     identity(app, ui, &shown, overlay);
+                    private_note(app, ui, id);
                 });
         });
+}
+
+/// A note about this chat that stays on this computer.
+fn private_note(app: &mut App, ui: &mut egui::Ui, id: &str) {
+    let palette = app.palette;
+    let hint = crate::i18n::gettext(app.locale, "Private note. Only you see it.");
+    let mut note = app
+        .account()
+        .settings
+        .notes
+        .get(id)
+        .cloned()
+        .unwrap_or_default();
+    let align = if theme::rtl(ui.ctx()) {
+        egui::Align::Max
+    } else {
+        egui::Align::Min
+    };
+    let field = Frame::new()
+        .fill(palette.surface)
+        .corner_radius(CornerRadius::same(theme::RADIUS))
+        .inner_margin(Margin::symmetric(10, 6))
+        .show(ui, |ui| {
+            let hint =
+                ui.painter()
+                    .layout_no_wrap(hint.into_owned(), theme::regular(13.5), palette.dim);
+            ui.add(
+                egui::TextEdit::multiline(&mut note)
+                    .id(egui::Id::unique(("private-note", id)))
+                    .hint_text(fastframe_ui::bidi::reorder(hint))
+                    .align(egui::Align2([align, egui::Align::Min]))
+                    .font(theme::regular(13.5))
+                    .text_color(palette.text)
+                    .frame(Frame::NONE)
+                    .char_limit(1000)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY),
+            )
+        });
+    if field.inner.changed() {
+        let account = app.account_mut();
+        if note.trim().is_empty() {
+            account.settings.notes.remove(id);
+        } else {
+            account.settings.notes.insert(id.to_owned(), note);
+        }
+        account.mark_settings_dirty();
+    }
 }
 
 /// Opens a profile picture in the image viewer. It belongs to no message, so
@@ -1488,11 +1542,17 @@ fn media_row(app: &mut App, ui: &mut egui::Ui, chat: &str, overlay: bool) {
             ui.painter()
                 .rect_filled(rect.expand2(vec2(6.0, 0.0)), 6.0, palette.surface_hover);
         }
-        ui.painter().text(
-            pos2(rect.left(), rect.center().y),
-            Align2::LEFT_CENTER,
+        let line = widgets::line(
+            ui,
             &title,
             theme::regular(13.5),
+            palette.secondary,
+            rect.width() - 80.0,
+            1,
+        );
+        line.paint(
+            ui,
+            pos2(rect.left(), rect.center().y - line.size().y / 2.0),
             palette.secondary,
         );
         let chevron = Rect::from_center_size(

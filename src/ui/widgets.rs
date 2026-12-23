@@ -1080,6 +1080,49 @@ pub fn menu_frame(palette: &Palette) -> egui::Frame {
         .shadow(palette.float_shadow())
 }
 
+/// Whether popup menus are drawn as glass, as the settings last said.
+static GLASS_MENUS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_glass_menus(on: bool) {
+    GLASS_MENUS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn glass_menus() -> bool {
+    GLASS_MENUS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// [`menu_frame`] for a popup whose contents begin with [`menu_glass`]: left
+/// clear where the glass is drawn instead.
+pub fn popup_frame(palette: &Palette) -> egui::Frame {
+    let frame = menu_frame(palette);
+    if glass_menus() {
+        frame
+            .fill(egui::Color32::TRANSPARENT)
+            .stroke(Stroke::new(1.0, egui::Color32::TRANSPARENT))
+            .shadow(egui::Shadow::NONE)
+    } else {
+        frame
+    }
+}
+
+/// The glass under a popup menu, drawn before its contents. The popup's own
+/// pass for size, which shows nothing, has already said where it is.
+pub fn menu_glass(ui: &Ui, palette: &Palette) {
+    if !glass_menus() {
+        return;
+    }
+    let layer = ui.layer_id();
+    let Some(rect) = ui.ctx().memory(|memory| memory.area_rect(layer.id)) else {
+        return;
+    };
+    ui.ctx().layer_painter(layer).add(super::glass::liquid(
+        rect,
+        f32::from(theme::RADIUS) + 4.0,
+        palette.overlay.gamma_multiply(0.74),
+        0.35,
+    ));
+}
+
 pub fn empty_state(ui: &mut Ui, palette: &Palette, icon: Icon, title: &str, body: &str) {
     ui.add_space(48.0);
     ui.vertical_centered(|ui| {
@@ -1278,9 +1321,11 @@ pub fn setting_row(
     description: &str,
     control: impl FnOnce(&mut Ui),
 ) {
+    let lead = theme::lead(ui.ctx());
     ui.horizontal(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width((ui.available_width() - 260.0).max(120.0));
+        let width = (ui.available_width() - 260.0).max(120.0);
+        ui.allocate_ui_with_layout(vec2(width, 0.0), Layout::top_down(lead), |ui| {
+            ui.set_width(width);
             rich_text(ui, label, theme::medium(14.0), palette.text);
             if !description.is_empty() {
                 let description = line(
@@ -1297,7 +1342,7 @@ pub fn setting_row(
                 }
             }
         });
-        ui.with_layout(Layout::right_to_left(Align::Center), control);
+        ui.with_layout(theme::backward(ui.ctx(), Align::Center), control);
     });
     ui.add_space(10.0);
 }
@@ -1315,6 +1360,22 @@ pub fn paint_vertical_gradient(ui: &Ui, rect: Rect, top: Color32, bottom: Color3
 
 /// The hover or selection behind a chat-list row: a rounded card inset from
 /// the list's edges rather than a full-width band.
+/// Privacy mode's cover: hides what `rect` holds behind two plain bars.
+pub fn veil(ui: &Ui, palette: &Palette, rect: Rect) {
+    let painter = ui.painter();
+    painter.rect_filled(rect, 10.0, palette.surface);
+    let width = (rect.width() - 24.0).max(0.0);
+    for (share, offset) in [(0.55, -8.0), (0.8, 8.0)] {
+        let bar = Rect::from_min_size(
+            egui::pos2(rect.left() + 12.0, rect.center().y + offset - 3.0),
+            egui::vec2(width * share, 6.0),
+        );
+        if rect.contains_rect(bar) {
+            painter.rect_filled(bar, 3.0, palette.surface_active);
+        }
+    }
+}
+
 pub fn row_highlight(ui: &Ui, palette: &Palette, rect: Rect, color: Color32) {
     highlight_card(ui, palette, rect.shrink2(vec2(8.0, 2.0)), color);
 }
@@ -1794,7 +1855,12 @@ fn dotted_chip(
         palette.secondary
     };
     let painter = ui.painter();
-    let text = painter.layout_no_wrap(label.to_owned(), theme::medium(12.5), color);
+    // Reordered, or a label of two Arabic words reads backwards.
+    let text = fastframe_ui::bidi::reorder(painter.layout_no_wrap(
+        label.to_owned(),
+        theme::medium(12.5),
+        color,
+    ));
     let number =
         (count > 0).then(|| painter.layout_no_wrap(count.to_string(), theme::regular(11.5), color));
     let gap = 5.0;
@@ -2222,8 +2288,9 @@ mod tests {
                         .open_memory(Some(egui::SetOpenCommand::Bool(true)))
                         .at_position(row - vec2(40.0, 20.0))
                         .width(200.0)
-                        .frame(menu_frame(&palette))
+                        .frame(popup_frame(&palette))
                         .show(|ui| {
+                            menu_glass(ui, &palette);
                             shown = submenu(ui, &palette, Icon::Volume2, "Sound", items, |ui| {
                                 for item in items {
                                     menu_item(ui, &palette, None, item);
@@ -2528,7 +2595,7 @@ mod tests {
     }
 
     /// The fingerprint [`whatsapp_bubbles_are_unchanged`] recorded.
-    const WHATSAPP_BUBBLES: u64 = 0x179b_3424_7615_2b9a;
+    const WHATSAPP_BUBBLES: u64 = 0x8d74_a56d_2554_ecdd;
 
     /// Every shape-checking test below draws into this view.
     const SCREEN: egui::Rangef = egui::Rangef {

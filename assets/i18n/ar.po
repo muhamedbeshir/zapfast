@@ -1,0 +1,3125 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgctxt "mention"
+msgid "all"
+msgstr "الكل"
+
+msgid "Enter a name for the group."
+msgstr "اكتب اسم للمجموعة."
+
+#, rust-format
+msgid "A group name can have at most {count} characters."
+msgstr "اسم المجموعة ميزيدش عن {count} حرف."
+
+msgid "Choose at least one person for the group."
+msgstr "اختار شخص واحد على الأقل للمجموعة."
+
+msgid "Connect to WhatsApp to create a group."
+msgstr "اتصل بواتساب عشان تعمل مجموعة."
+
+msgid "WhatsApp did not answer in time. If the group does not appear shortly, try again."
+msgstr "واتساب مردش في الوقت. لو المجموعة مظهرتش بعد شوية، جرب تاني."
+
+msgid "WhatsApp does not allow this account to create groups right now."
+msgstr "واتساب مش سامح للحساب ده يعمل مجموعات دلوقتي."
+
+msgid "You have created too many groups recently. Try again later."
+msgstr "عملت مجموعات كتير مؤخرًا. جرب بعدين."
+
+msgid "WhatsApp did not accept this group's name or members."
+msgstr "واتساب مقبلش اسم المجموعة أو الأعضاء."
+
+msgid "Could not create the group. Try again."
+msgstr "معرفناش نعمل المجموعة. جرب تاني."
+
+#, rust-format
+msgid "{names} could not be added to the group. Their privacy settings may not allow it."
+msgstr "معرفناش نضيف {names} للمجموعة. ممكن إعدادات الخصوصية عندهم مش سامحة."
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Unread"
+msgstr "غير مقروءة"
+
+msgid "Private"
+msgstr "خاصة"
+
+msgid "Favorites"
+msgstr "المفضلة"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "Channels"
+msgstr "القنوات"
+
+msgid "Missed"
+msgstr "الفائتة"
+
+msgid "Photo"
+msgstr "صورة"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "Video message"
+msgstr "رسالة فيديو"
+
+msgid "Voice message"
+msgstr "رسالة صوتية"
+
+msgid "Audio"
+msgstr "صوت"
+
+msgid "Document"
+msgstr "مستند"
+
+msgid "Sticker"
+msgstr "ملصق"
+
+msgid "Sticker pack"
+msgstr "حزمة ملصقات"
+
+msgid "Location"
+msgstr "موقع"
+
+msgid "Live location"
+msgstr "موقع مباشر"
+
+msgid "Live location ended"
+msgstr "الموقع المباشر انتهى"
+
+msgid "Contact"
+msgstr "جهة اتصال"
+
+msgid "Poll"
+msgstr "استطلاع"
+
+msgid "This message was deleted"
+msgstr "الرسالة دي اتمسحت"
+
+msgid "Unsupported message"
+msgstr "رسالة غير مدعومة"
+
+msgid "View once photo"
+msgstr "صورة للعرض مرة واحدة"
+
+msgid "View once video"
+msgstr "فيديو للعرض مرة واحدة"
+
+msgid "View once voice message"
+msgstr "رسالة صوتية للعرض مرة واحدة"
+
+msgid "View once audio"
+msgstr "صوت للعرض مرة واحدة"
+
+msgid "View once message"
+msgstr "رسالة للعرض مرة واحدة"
+
+msgid "Message on your phone"
+msgstr "الرسالة على تليفونك"
+
+msgid "Missed voice call"
+msgstr "مكالمة صوتية فائتة"
+
+msgid "Missed video call"
+msgstr "مكالمة فيديو فائتة"
+
+msgid "Voice call"
+msgstr "مكالمة صوتية"
+
+msgid "Video call"
+msgstr "مكالمة فيديو"
+
+msgid "Disappearing messages"
+msgstr "الرسائل ذاتية الاختفاء"
+
+msgid "Yesterday"
+msgstr "امبارح"
+
+#, rust-format
+msgid "Yesterday at {time}"
+msgstr "امبارح الساعة {time}"
+
+#, rust-format
+msgid "{weekday} at {time}"
+msgstr "{weekday} الساعة {time}"
+
+#, rust-format
+msgid "{date} at {time}"
+msgstr "{date} الساعة {time}"
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "24 hours"
+msgstr "24 ساعة"
+
+msgid "7 days"
+msgstr "7 أيام"
+
+msgid "90 days"
+msgstr "90 يوم"
+
+#, rust-format
+msgid "{name} turned off disappearing messages"
+msgstr "{name} أوقف الرسائل ذاتية الاختفاء"
+
+#, rust-format
+msgid "{name} changed the disappearing messages setting to {duration}"
+msgstr "{name} غيّر مدة اختفاء الرسائل إلى {duration}"
+
+#, rust-format
+msgid "last seen today at {time}"
+msgstr "آخر ظهور النهاردة الساعة {time}"
+
+#, rust-format
+msgid "last seen yesterday at {time}"
+msgstr "آخر ظهور امبارح الساعة {time}"
+
+#, rust-format
+msgid "last seen {weekday} at {time}"
+msgstr "آخر ظهور {weekday} الساعة {time}"
+
+#, rust-format
+msgid "last seen {date}"
+msgstr "آخر ظهور {date}"
+
+msgid "Today"
+msgstr "النهاردة"
+
+msgid "Monday"
+msgstr "الاثنين"
+
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+msgid "Thursday"
+msgstr "الخميس"
+
+msgid "Friday"
+msgstr "الجمعة"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "Sunday"
+msgstr "الأحد"
+
+msgid "January"
+msgstr "يناير"
+
+msgid "February"
+msgstr "فبراير"
+
+msgid "March"
+msgstr "مارس"
+
+msgid "April"
+msgstr "أبريل"
+
+msgid "May"
+msgstr "مايو"
+
+msgid "June"
+msgstr "يونيو"
+
+msgid "July"
+msgstr "يوليو"
+
+msgid "August"
+msgstr "أغسطس"
+
+msgid "September"
+msgstr "سبتمبر"
+
+msgid "October"
+msgstr "أكتوبر"
+
+msgid "November"
+msgstr "نوفمبر"
+
+msgid "December"
+msgstr "ديسمبر"
+
+#, rust-format
+msgid "{seconds} s"
+msgstr "{seconds} ث"
+
+#, rust-format
+msgid "{minutes} min"
+msgstr "{minutes} د"
+
+#, rust-format
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} د {seconds} ث"
+
+#, rust-format
+msgid "{hours} h"
+msgstr "{hours} س"
+
+#, rust-format
+msgid "{hours} h {minutes} min"
+msgstr "{hours} س {minutes} د"
+
+msgid "Starred"
+msgstr "المميزة بنجمة"
+
+msgid "Back to the calls"
+msgstr "رجوع للمكالمات"
+
+msgid "New call"
+msgstr "مكالمة جديدة"
+
+msgid "Search name or number"
+msgstr "ابحث بالاسم أو الرقم"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "No starred messages"
+msgstr "مفيش رسائل بنجمة"
+
+msgid "Right-click a message and choose Star to keep it here."
+msgstr "كليك يمين على رسالة واختار تمييز بنجمة عشان تفضل هنا."
+
+msgid "No favorites yet"
+msgstr "مفيش مفضلة لسه"
+
+msgid "Locked chats"
+msgstr "المحادثات المقفولة"
+
+msgid "Message yourself"
+msgstr "راسل نفسك"
+
+#, rust-format
+msgid "{name} is recording audio…"
+msgstr "{name} بيسجل صوت…"
+
+msgid "recording audio…"
+msgstr "بيسجل صوت…"
+
+msgid "Draft:"
+msgstr "مسودة:"
+
+msgid "Remove from favorites"
+msgstr "إزالة من المفضلة"
+
+msgid "Add to favorites"
+msgstr "إضافة للمفضلة"
+
+msgid "Leave group"
+msgstr "مغادرة المجموعة"
+
+msgid "Leave channel"
+msgstr "مغادرة القناة"
+
+msgid "Clear chat"
+msgstr "مسح المحادثة"
+
+msgid "Delete chat"
+msgstr "حذف المحادثة"
+
+msgid "Mute"
+msgstr "كتم"
+
+msgid "Labels"
+msgstr "التصنيفات"
+
+msgid "Mark as read"
+msgstr "تعليم كمقروءة"
+
+msgid "Mark as unread"
+msgstr "تعليم كغير مقروءة"
+
+msgid "Unpin"
+msgstr "إلغاء التثبيت"
+
+msgid "Pin to top"
+msgstr "تثبيت في الأعلى"
+
+msgid "Unarchive"
+msgstr "إخراج من الأرشيف"
+
+msgid "Archive"
+msgstr "أرشفة"
+
+msgid "Unmute"
+msgstr "إلغاء الكتم"
+
+msgid "Unlock chat"
+msgstr "فتح قفل المحادثة"
+
+msgid "Lock chat"
+msgstr "قفل المحادثة"
+
+msgid "Copy number"
+msgstr "نسخ الرقم"
+
+msgid "Info"
+msgstr "معلومات"
+
+msgid "Default"
+msgstr "الافتراضي"
+
+msgid "System sound"
+msgstr "صوت النظام"
+
+msgid "No sound"
+msgstr "بدون صوت"
+
+msgid "Custom"
+msgstr "مخصص"
+
+msgid "Choose a file…"
+msgstr "اختار ملف…"
+
+msgid "Notification sound"
+msgstr "صوت الإشعارات"
+
+msgid "8 hours"
+msgstr "8 ساعات"
+
+msgid "1 week"
+msgstr "أسبوع"
+
+msgid "Always"
+msgstr "دايمًا"
+
+#, rust-format
+msgid "Pinned message {index} of {count}: {text}"
+msgstr "الرسالة المثبتة {index} من {count}: {text}"
+
+msgid "Your chats appear on the left as they load."
+msgstr "محادثاتك هتظهر على الجنب أول ما تحمل."
+
+msgid "Select a chat on the left."
+msgstr "اختار محادثة من القايمة."
+
+msgid "Ctrl+K to search · ? for keyboard shortcuts"
+msgstr "Ctrl+K للبحث · ? لاختصارات الكيبورد"
+
+msgid "Select messages"
+msgstr "تحديد رسائل"
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "Export chat…"
+msgstr "تصدير المحادثة…"
+
+msgid "Close chat"
+msgstr "إغلاق المحادثة"
+
+msgid "Search messages"
+msgstr "بحث في الرسائل"
+
+msgid "Hang up"
+msgstr "إنهاء المكالمة"
+
+#, rust-format
+msgid "{names} and {last} are recording audio…"
+msgstr "{names} و{last} بيسجلوا صوت…"
+
+msgid "You blocked this contact"
+msgstr "انت حظرت جهة الاتصال دي"
+
+msgid "You left this channel"
+msgstr "انت خرجت من القناة دي"
+
+msgid "Channels are read-only in ZapFast"
+msgstr "القنوات للقراءة بس في ZapFast"
+
+msgid "You left this group"
+msgstr "انت خرجت من المجموعة دي"
+
+msgid "Original group message unavailable"
+msgstr "الرسالة الأصلية في المجموعة مش متاحة"
+
+msgid "Attach"
+msgstr "إرفاق"
+
+msgid "Type a message"
+msgstr "اكتب رسالة"
+
+msgid "Add a caption"
+msgstr "إضافة تعليق"
+
+msgid "Bold"
+msgstr "عريض"
+
+msgid "Italic"
+msgstr "مائل"
+
+msgid "Strikethrough"
+msgstr "يتوسطه خط"
+
+msgid "Monospace"
+msgstr "خط ثابت العرض"
+
+msgid "Enter sends · Shift+Enter for a new line · *bold* _italic_ ~strike~ · Ctrl+V pastes a picture"
+msgstr "Enter للإرسال · Shift+Enter لسطر جديد · *عريض* _مائل_ ~مشطوب~ · Ctrl+V للصق صورة"
+
+msgid "Ctrl+Enter sends · *bold* _italic_ ~strike~ · Ctrl+V pastes a picture"
+msgstr "Ctrl+Enter للإرسال · *عريض* _مائل_ ~مشطوب~ · Ctrl+V للصق صورة"
+
+msgid "Hide shortcut hints (bring them back from Keyboard shortcuts)"
+msgstr "إخفاء تلميحات الاختصارات (ترجعها من اختصارات الكيبورد)"
+
+#, rust-format
+msgid "All shortcuts ({})"
+msgstr "كل الاختصارات ({})"
+
+msgid "Send files"
+msgstr "إرسال ملفات"
+
+msgid "Send as document"
+msgstr "إرسال كمستند"
+
+msgid "Send location"
+msgstr "إرسال الموقع"
+
+msgid "Create poll"
+msgstr "إنشاء استطلاع"
+
+#, rust-format
+msgid "Voice message ({duration}) not sent"
+msgstr "الرسالة الصوتية ({duration}) متبعتتش"
+
+msgid "Discard voice message"
+msgstr "تجاهل الرسالة الصوتية"
+
+#, rust-format
+msgid "Cancel sending {name}"
+msgstr "إلغاء إرسال {name}"
+
+#, rust-format
+msgid "Sending {name}"
+msgstr "جاري إرسال {name}"
+
+#, rust-format
+msgid "{time} left"
+msgstr "فاضل {time}"
+
+msgid "Loading preview…"
+msgstr "جاري تحميل المعاينة…"
+
+msgid "Remove link preview"
+msgstr "إزالة معاينة الرابط"
+
+msgid "You pinned a message"
+msgstr "انت ثبّت رسالة"
+
+msgid "A message was pinned"
+msgstr "تم تثبيت رسالة"
+
+#, rust-format
+msgid "{} pinned a message"
+msgstr "{} ثبّت رسالة"
+
+#, rust-format
+msgid "{} unread message"
+msgid_plural "{} unread messages"
+msgstr[0] "{} رسائل غير مقروءة"
+msgstr[1] "{} رسالة غير مقروءة"
+msgstr[2] "{} رسائل غير مقروءة"
+msgstr[3] "{} رسائل غير مقروءة"
+msgstr[4] "{} رسالة غير مقروءة"
+msgstr[5] "{} رسالة غير مقروءة"
+
+msgid "You"
+msgstr "انت"
+
+#, rust-format
+msgid "Select message from {sender}, {time}: {summary}"
+msgstr "حدد رسالة {sender}، {time}: {summary}"
+
+msgid "React"
+msgstr "تفاعل"
+
+msgid "Reply"
+msgstr "رد"
+
+msgid "Forward"
+msgstr "إعادة توجيه"
+
+msgid "Group calls happen on the phone"
+msgstr "مكالمات المجموعة بتتم من التليفون"
+
+msgid "Message info"
+msgstr "معلومات الرسالة"
+
+msgid "Remove reaction"
+msgstr "إزالة التفاعل"
+
+msgid "Reply privately"
+msgstr "رد على الخاص"
+
+msgid "Star"
+msgstr "تمييز بنجمة"
+
+msgid "Unstar"
+msgstr "إزالة النجمة"
+
+msgid "Pin message"
+msgstr "تثبيت الرسالة"
+
+msgid "Unpin message"
+msgstr "إلغاء تثبيت الرسالة"
+
+msgid "Open in the viewer"
+msgstr "فتح في العارض"
+
+msgid "Select"
+msgstr "تحديد"
+
+msgid "Copy text"
+msgstr "نسخ النص"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Delete for everyone"
+msgstr "حذف لدى الجميع"
+
+msgid "Delete for me"
+msgstr "حذف عندي"
+
+msgid "Open in system player"
+msgstr "فتح في مشغل النظام"
+
+msgid "Open file"
+msgstr "فتح الملف"
+
+msgid "Copy image"
+msgstr "نسخ الصورة"
+
+msgid "Save as…"
+msgstr "حفظ باسم…"
+
+msgid "Show in folder"
+msgstr "إظهار في المجلد"
+
+msgid "Downloading…"
+msgstr "جاري التنزيل…"
+
+msgid "Download"
+msgstr "تنزيل"
+
+msgid "Reload earlier messages"
+msgstr "إعادة تحميل الرسائل الأقدم"
+
+msgid "Copy message ID"
+msgstr "نسخ معرّف الرسالة"
+
+msgid "Remove your reaction"
+msgstr "إزالة تفاعلك"
+
+msgid "React with any emoji"
+msgstr "تفاعل بأي إيموجي"
+
+#, rust-format
+msgid "{option}, unavailable: {reason}"
+msgstr "{option}، غير متاح: {reason}"
+
+#, rust-format
+msgid "Card {number}: {button}"
+msgstr "بطاقة {number}: {button}"
+
+msgid "Go to replied message"
+msgstr "الذهاب للرسالة المردود عليها"
+
+#, rust-format
+msgid "Info about {name}"
+msgstr "معلومات عن {name}"
+
+msgid "Only messages you sent"
+msgstr "الرسائل اللي بعتها انت بس"
+
+msgid "The time limit has passed"
+msgstr "الوقت المسموح خلص"
+
+#, rust-format
+msgid "Updated {time}"
+msgstr "اتحدث {time}"
+
+msgid "Open WhatsApp on your phone to follow it."
+msgstr "افتح واتساب على تليفونك عشان تتابعه."
+
+msgid "Chat"
+msgstr "محادثة"
+
+msgid "Add"
+msgstr "إضافة"
+
+#, rust-format
+msgid "{} sticker"
+msgid_plural "{} stickers"
+msgstr[0] "{} ملصقات"
+msgstr[1] "{} ملصق"
+msgstr[2] "{} ملصقات"
+msgstr[3] "{} ملصقات"
+msgstr[4] "{} ملصق"
+msgstr[5] "{} ملصق"
+
+msgid "View stickers"
+msgstr "عرض الملصقات"
+
+msgid "View once photo. For your privacy, it opens only on your phone."
+msgstr "صورة للعرض مرة واحدة. لخصوصيتك، بتتفتح على تليفونك بس."
+
+msgid "View once video. For your privacy, it opens only on your phone."
+msgstr "فيديو للعرض مرة واحدة. لخصوصيتك، بيتفتح على تليفونك بس."
+
+msgid "View once voice message. For your privacy, it opens only on your phone."
+msgstr "رسالة صوتية للعرض مرة واحدة. لخصوصيتك، بتتفتح على تليفونك بس."
+
+msgid "View once audio. For your privacy, it opens only on your phone."
+msgstr "صوت للعرض مرة واحدة. لخصوصيتك، بيتفتح على تليفونك بس."
+
+msgid "View once message. For your privacy, it opens only on your phone."
+msgstr "رسالة للعرض مرة واحدة. لخصوصيتك، بتتفتح على تليفونك بس."
+
+msgid "This message can only be seen on your phone."
+msgstr "الرسالة دي تقدر تشوفها على تليفونك بس."
+
+msgid "Save all…"
+msgstr "حفظ الكل…"
+
+msgid "Download failed. Click to retry."
+msgstr "التنزيل فشل. اضغط لإعادة المحاولة."
+
+msgid "Sending reply…"
+msgstr "جاري إرسال الرد…"
+
+msgid "Connect to WhatsApp to reply"
+msgstr "اتصل بواتساب عشان ترد"
+
+msgid "This conversation is read-only"
+msgstr "المحادثة دي للقراءة بس"
+
+msgid "Reply options are for the recipient"
+msgstr "خيارات الرد للمستلم"
+
+msgid "Open this option in WhatsApp Web or on your phone"
+msgstr "افتح الخيار ده في واتساب ويب أو على تليفونك"
+
+#, rust-format
+msgid "Send reply: {label}"
+msgstr "إرسال الرد: {label}"
+
+msgid "Copy code"
+msgstr "نسخ الكود"
+
+msgid "Message"
+msgstr "رسالة"
+
+msgid "Open in a map"
+msgstr "فتح في الخريطة"
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Play"
+msgstr "تشغيل"
+
+msgid "Back to the message (Esc)"
+msgstr "رجوع للرسالة (Esc)"
+
+msgid "Fill the window"
+msgstr "ملء النافذة"
+
+msgid "Cancel selection"
+msgstr "إلغاء التحديد"
+
+#, rust-format
+msgid "{count} selected"
+msgid_plural "{count} selected"
+msgstr[0] "{count} محددة"
+msgstr[1] "{count} محددة"
+msgstr[2] "{count} محددة"
+msgstr[3] "{count} محددة"
+msgstr[4] "{count} محددة"
+msgstr[5] "{count} محددة"
+
+msgid "Forward…"
+msgstr "إعادة توجيه…"
+
+msgid "Delete…"
+msgstr "حذف…"
+
+msgid "View once"
+msgstr "عرض مرة واحدة"
+
+msgid "The recipient can open this photo only once, on their phone."
+msgstr "المستلم يقدر يفتح الصورة دي مرة واحدة بس، على تليفونه."
+
+msgid "Choose an option"
+msgstr "اختار"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "This list is no longer available."
+msgstr "القايمة دي مبقتش متاحة."
+
+msgid "This list can no longer receive replies."
+msgstr "القايمة دي مبقتش تستقبل ردود."
+
+msgid "Set up locked chats"
+msgstr "إعداد المحادثات المقفولة"
+
+msgid "Choose a local code to open the Locked tab. It is separate from your phone's code. This hides chats in ZapFast, it does not add another encryption layer."
+msgstr "اختار كود محلي لفتح تبويب المقفولة. ده منفصل عن كود تليفونك. ده بيخفي المحادثات في ZapFast ومش بيضيف طبقة تشفير تانية."
+
+msgid "Enter your local ZapFast code. Leaving the Locked tab or closing the window locks it again."
+msgstr "اكتب كود ZapFast المحلي. لو خرجت من تبويب المقفولة أو قفلت النافذة هيتقفل تاني."
+
+msgid "Local code"
+msgstr "الكود المحلي"
+
+msgid "Confirm code"
+msgstr "تأكيد الكود"
+
+msgid "That code did not match. Try again."
+msgstr "الكود مش مطابق. جرب تاني."
+
+msgid "Set code and open"
+msgstr "حفظ الكود وفتح"
+
+msgid "Open locked chats"
+msgstr "فتح المحادثات المقفولة"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Lock this chat?"
+msgstr "تقفل المحادثة دي؟"
+
+msgid "This moves the chat to the Locked tab, hiding it from the normal chat list, search, unread badges, and notifications. The lock status also syncs to your phone. Open Locked with a separate local ZapFast code to read it."
+msgstr "ده بينقل المحادثة لتبويب المقفولة، ويخفيها من القايمة العادية والبحث وعدادات غير المقروء والإشعارات. حالة القفل بتتزامن مع تليفونك كمان. افتح المقفولة بكود ZapFast المحلي عشان تقراها."
+
+msgid "New chat"
+msgstr "محادثة جديدة"
+
+msgid "Search contacts"
+msgstr "ابحث في جهات الاتصال"
+
+msgid "New group"
+msgstr "مجموعة جديدة"
+
+msgid "Add contact"
+msgstr "إضافة جهة اتصال"
+
+msgid "No matching contacts"
+msgstr "مفيش جهات اتصال مطابقة"
+
+msgid "Forward message"
+msgstr "إعادة توجيه رسالة"
+
+#, rust-format
+msgid "Forward {count} message"
+msgid_plural "Forward {count} messages"
+msgstr[0] "إعادة توجيه {count} رسائل"
+msgstr[1] "إعادة توجيه {count} رسالة"
+msgstr[2] "إعادة توجيه {count} رسائل"
+msgstr[3] "إعادة توجيه {count} رسائل"
+msgstr[4] "إعادة توجيه {count} رسالة"
+msgstr[5] "إعادة توجيه {count} رسالة"
+
+msgid "Forward to these chats?"
+msgstr "توجيه للمحادثات دي؟"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Review recipients"
+msgstr "مراجعة المستلمين"
+
+#, rust-format
+msgid "{count} recipient selected"
+msgid_plural "{count} recipients selected"
+msgstr[0] "{count} مستلمين محددين"
+msgstr[1] "{count} مستلم محدد"
+msgstr[2] "{count} مستلمين محددين"
+msgstr[3] "{count} مستلمين محددين"
+msgstr[4] "{count} مستلم محدد"
+msgstr[5] "{count} مستلم محدد"
+
+msgid "Messages forwarded many times can be sent to one chat at a time"
+msgstr "الرسائل اللي اتوجهت كتير تتبعت لمحادثة واحدة كل مرة"
+
+#, rust-format
+msgid "You can forward to up to {count} chat"
+msgid_plural "You can forward to up to {count} chats"
+msgstr[0] "تقدر توجه لحد {count} محادثات"
+msgstr[1] "تقدر توجه لحد {count} محادثة"
+msgstr[2] "تقدر توجه لحد {count} محادثات"
+msgstr[3] "تقدر توجه لحد {count} محادثات"
+msgstr[4] "تقدر توجه لحد {count} محادثة"
+msgstr[5] "تقدر توجه لحد {count} محادثة"
+
+msgid "Keyboard shortcuts"
+msgstr "اختصارات الكيبورد"
+
+msgid "Show shortcut hints under the message box"
+msgstr "إظهار تلميحات الاختصارات تحت خانة الرسالة"
+
+msgid "About"
+msgstr "حول البرنامج"
+
+#, rust-format
+msgid "Version {version}"
+msgstr "الإصدار {version}"
+
+msgid "A native WhatsApp client written in Rust with egui. It connects through whatsapp-rust. Messages are end-to-end encrypted on this device."
+msgstr "برنامج واتساب مكتوب بـ Rust وegui، بيتصل عن طريق whatsapp-rust. الرسائل مشفرة من الطرف للطرف على الجهاز ده."
+
+msgid "This is an unofficial client. Using it may be against WhatsApp's terms of service and could get an account suspended."
+msgstr "ده برنامج غير رسمي. استخدامه ممكن يخالف شروط خدمة واتساب وممكن الحساب يتوقف."
+
+msgid "Source code"
+msgstr "الكود المصدري"
+
+#, rust-format
+msgid "{count} selected message"
+msgid_plural "{count} selected messages"
+msgstr[0] "{count} رسائل محددة"
+msgstr[1] "{count} رسالة محددة"
+msgstr[2] "{count} رسائل محددة"
+msgstr[3] "{count} رسائل محددة"
+msgstr[4] "{count} رسالة محددة"
+msgstr[5] "{count} رسالة محددة"
+
+msgid "this chat"
+msgstr "المحادثة دي"
+
+#, rust-format
+msgid "This deletes your chat with {name}, including all messages, on this computer and on your phone. It cannot be undone."
+msgstr "ده هيحذف محادثتك مع {name} بكل رسائلها، من الكمبيوتر ده ومن تليفونك. مينفعش ترجعها."
+
+msgid "Delete chat?"
+msgstr "تحذف المحادثة؟"
+
+msgid "Delete"
+msgstr "حذف"
+
+#, rust-format
+msgid "This clears every message in your chat with {name}, including downloaded media, on this computer and on your phone. The chat itself stays. It cannot be undone."
+msgstr "ده هيمسح كل الرسائل في محادثتك مع {name}، ومعاها الوسائط المنزلة، من الكمبيوتر ده ومن تليفونك. المحادثة نفسها هتفضل. مينفعش ترجعها."
+
+msgid "Clear chat?"
+msgstr "تمسح المحادثة؟"
+
+msgid "Group invite"
+msgstr "دعوة لمجموعة"
+
+msgid "Looking up the group…"
+msgstr "جاري البحث عن المجموعة…"
+
+#, rust-format
+msgid "{} member"
+msgid_plural "{} members"
+msgstr[0] "{} أعضاء"
+msgstr[1] "{} عضو"
+msgstr[2] "{} أعضاء"
+msgstr[3] "{} أعضاء"
+msgstr[4] "{} عضو"
+msgstr[5] "{} عضو"
+
+msgid "An admin must approve your request before you join."
+msgstr "لازم مشرف يوافق على طلبك قبل ما تنضم."
+
+msgid "Open chat"
+msgstr "فتح المحادثة"
+
+msgid "Request to join"
+msgstr "طلب الانضمام"
+
+msgid "Join group"
+msgstr "انضمام للمجموعة"
+
+msgid "Joining…"
+msgstr "جاري الانضمام…"
+
+msgid "Downloading the pack…"
+msgstr "جاري تنزيل الحزمة…"
+
+msgid "Add to my stickers"
+msgstr "إضافة لملصقاتي"
+
+msgid "Make a sticker"
+msgstr "اعمل ملصق"
+
+msgid "Size"
+msgstr "الحجم"
+
+msgid "Keep the transparent background"
+msgstr "الاحتفاظ بالخلفية الشفافة"
+
+msgid "Emojis that describe it, like 😂 or ❤️"
+msgstr "إيموجي بتوصفه، زي 😂 أو ❤️"
+
+msgid "Send"
+msgstr "إرسال"
+
+msgid "Start over?"
+msgstr "تبدأ من الأول؟"
+
+msgid "ZapFast keeps your unreadable archive as a separate file, creates a new one, and asks you to link again. Linking again brings back recent history from your phone. Afterwards, remove the old ZapFast entry under Linked devices on your phone."
+msgstr "ZapFast هيحتفظ بالأرشيف اللي مش بيتقري في ملف منفصل، ويعمل واحد جديد، ويطلب منك تربط تاني. الربط تاني بيرجع السجل الحديث من تليفونك. بعدها امسح خانة ZapFast القديمة من الأجهزة المرتبطة على تليفونك."
+
+msgid "If you can restore the original keyring instead, choose Cancel and Try again: nothing is lost that way."
+msgstr "لو تقدر ترجع مفتاح الأمان الأصلي، اختار إلغاء وبعدين حاول تاني: كده مش هتخسر حاجة."
+
+msgid "Start over"
+msgstr "ابدأ من الأول"
+
+msgid "This removes the message from your phone and linked devices. Other people keep their copy. Connect to WhatsApp to delete it. This cannot be undone."
+msgstr "ده هيمسح الرسالة من تليفونك والأجهزة المرتبطة. الباقيين هتفضل عندهم نسختهم. اتصل بواتساب عشان تمسحها. مينفعش ترجعها."
+
+msgid "Everyone in this chat will see \"This message was deleted\" instead. It cannot be undone."
+msgstr "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدالها. مينفعش ترجعها."
+
+msgid "This removes these messages from your phone and linked devices. Other people keep their copy. Connect to WhatsApp to delete them. This cannot be undone."
+msgstr "ده هيمسح الرسائل دي من تليفونك والأجهزة المرتبطة. الباقيين هتفضل عندهم نسختهم. اتصل بواتساب عشان تمسحها. مينفعش ترجعها."
+
+#, rust-format
+msgid "Everyone in this chat will see \"This message was deleted\" in place of the selected message. This cannot be undone."
+msgid_plural "Everyone in this chat will see \"This message was deleted\" in place of the selected messages. This cannot be undone."
+msgstr[0] "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدل الرسائل المحددة. مينفعش ترجعها."
+msgstr[1] "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدل الرسالة المحددة. مينفعش ترجعها."
+msgstr[2] "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدل الرسائل المحددة. مينفعش ترجعها."
+msgstr[3] "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدل الرسائل المحددة. مينفعش ترجعها."
+msgstr[4] "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدل الرسالة المحددة. مينفعش ترجعها."
+msgstr[5] "كل اللي في المحادثة هيشوفوا \"الرسالة دي اتمسحت\" بدل الرسالة المحددة. مينفعش ترجعها."
+
+msgid "Delete for everyone?"
+msgstr "حذف لدى الجميع؟"
+
+msgid "Delete for me?"
+msgstr "حذف عندي؟"
+
+#, rust-format
+msgid "This deletes \"{name}\" and its stickers from this computer. To use it again, import it again."
+msgstr "ده هيمسح \"{name}\" وملصقاتها من الكمبيوتر ده. عشان تستخدمها تاني استوردها تاني."
+
+msgid "Remove sticker pack?"
+msgstr "تشيل حزمة الملصقات؟"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Unlink this computer?"
+msgstr "تلغي ربط الكمبيوتر ده؟"
+
+msgid "This removes the device from WhatsApp and deletes the chats stored here. You can link again with a new code."
+msgstr "ده هيشيل الجهاز من واتساب ويمسح المحادثات المتخزنة هنا. تقدر تربط تاني بكود جديد."
+
+msgid "Unlink"
+msgstr "إلغاء الربط"
+
+msgid "Clear the media cache?"
+msgstr "تمسح كاش الوسائط؟"
+
+#, rust-format
+msgid "This deletes the photos, videos, stickers and files {account} downloaded to this computer. Messages stay, and attachments download again when you open them, while WhatsApp still has them."
+msgstr "ده هيمسح الصور والفيديوهات والملصقات والملفات اللي {account} نزلها على الكمبيوتر ده. الرسائل هتفضل، والمرفقات هتنزل تاني لما تفتحها طول ما واتساب لسه محتفظ بيها."
+
+msgid "Files in a download folder you chose are kept."
+msgstr "الملفات اللي في فولدر تنزيل انت اخترته هتفضل."
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Remove this account?"
+msgstr "تشيل الحساب ده؟"
+
+msgid "This unlinks the number on this computer and deletes its local chats. Other accounts stay."
+msgstr "ده هيلغي ربط الرقم على الكمبيوتر ده ويمسح محادثاته المحلية. باقي الحسابات هتفضل."
+
+msgid "Reset the invite link?"
+msgstr "تغير رابط الدعوة؟"
+
+msgid "The current link will stop working, and nobody can join with it any more. A new link replaces it."
+msgstr "الرابط الحالي هيبطل ومحدش هيقدر ينضم بيه. رابط جديد هيحل محله."
+
+msgid "Reset link"
+msgstr "تغيير الرابط"
+
+msgid "Remove from the group?"
+msgstr "تشيله من المجموعة؟"
+
+#, rust-format
+msgid "{name} will no longer receive messages from {group}. You can add them again later."
+msgstr "{name} مش هيستقبل رسائل من {group} تاني. تقدر تضيفه بعدين."
+
+msgid "Leave this channel?"
+msgstr "تغادر القناة دي؟"
+
+msgid "Leave this group?"
+msgstr "تغادر المجموعة دي؟"
+
+msgid "You will not receive new messages. The local history stays on this computer."
+msgstr "مش هتستقبل رسائل جديدة. السجل المحلي هيفضل على الكمبيوتر ده."
+
+msgid "Leave channel and archive"
+msgstr "مغادرة القناة وأرشفتها"
+
+msgid "Leave group and archive"
+msgstr "مغادرة المجموعة وأرشفتها"
+
+msgid "Link with a phone number"
+msgstr "الربط برقم التليفون"
+
+msgid "Enter the WhatsApp phone number with its country code. Do not include a plus sign or leading zero. You will get a code to enter on the phone."
+msgstr "اكتب رقم واتساب بكود الدولة، من غير علامة + ولا صفر في الأول. هيطلعلك كود تكتبه على التليفون."
+
+msgid "Enter the whole number, starting with the country code"
+msgstr "اكتب الرقم كامل وابدأ بكود الدولة"
+
+msgid "Get a code"
+msgstr "هات كود"
+
+msgid "New contact"
+msgstr "جهة اتصال جديدة"
+
+msgid "Enter a phone number with its country code. Add a name to save the contact, or leave it blank to message the number without saving it. WhatsApp uses the first name as the display name."
+msgstr "اكتب رقم تليفون بكود الدولة. ضيف اسم عشان تحفظ جهة الاتصال، أو سيبه فاضي عشان تراسل الرقم من غير حفظ. واتساب بيستخدم الاسم الأول كاسم عرض."
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Surname"
+msgstr "اسم العائلة"
+
+msgid "Also save to your phone's contacts"
+msgstr "احفظ كمان في جهات اتصال تليفونك"
+
+msgid "Checking the number…"
+msgstr "جاري التأكد من الرقم…"
+
+msgid "Enter a phone number with its country code, using only digits, spaces, hyphens and brackets"
+msgstr "اكتب رقم تليفون بكود الدولة، بأرقام ومسافات وشرطات وأقواس بس"
+
+msgid "Save contact"
+msgstr "حفظ جهة الاتصال"
+
+msgid "Paste a map link or coordinates"
+msgstr "الصق رابط خريطة أو إحداثيات"
+
+msgid "Short links only open online. Paste the full map link or the coordinates."
+msgstr "الروابط القصيرة بتفتح أونلاين بس. الصق رابط الخريطة كامل أو الإحداثيات."
+
+msgid "That is not a location."
+msgstr "ده مش موقع."
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+#, rust-format
+msgid "No settings match “{query}”."
+msgstr "مفيش إعدادات مطابقة لـ “{query}”."
+
+msgid "Search settings"
+msgstr "ابحث في الإعدادات"
+
+msgid "Appearance"
+msgstr "المظهر"
+
+msgid "Follow system uses your Omarchy colours."
+msgstr "اتباع النظام بيستخدم ألوان Omarchy عندك."
+
+msgid "Theme"
+msgstr "الثيم"
+
+msgid "Font"
+msgstr "الخط"
+
+msgid "System is your desktop's interface font. Inter looks the same on every computer."
+msgstr "النظام يعني خط واجهة جهازك. Inter شكله واحد على كل الأجهزة."
+
+msgid "Wallpaper"
+msgstr "الخلفية"
+
+msgid "Image"
+msgstr "صورة"
+
+msgid "Zoom"
+msgstr "التكبير"
+
+msgid "Ctrl+Plus and Ctrl+Minus work anywhere, and Ctrl+0 resets it."
+msgstr "Ctrl+Plus وCtrl+Minus شغالين في أي مكان، وCtrl+0 بيرجعه."
+
+msgid "Larger"
+msgstr "أكبر"
+
+msgid "Smaller"
+msgstr "أصغر"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Custom title bar"
+msgstr "شريط عنوان مخصص"
+
+msgid "Draw ZapFast's own title bar and window buttons instead of the desktop's."
+msgstr "ارسم شريط عنوان وأزرار ZapFast بدل بتوع النظام."
+
+msgid "Chats"
+msgstr "المحادثات"
+
+msgid "Enter sends"
+msgstr "Enter للإرسال"
+
+msgid "When off, Ctrl+Enter sends."
+msgstr "لو مقفول، Ctrl+Enter هو اللي بيبعت."
+
+msgid "Download files automatically"
+msgstr "تنزيل الملفات تلقائيًا"
+
+msgid "Files up to 64 MiB download as they come into view."
+msgstr "الملفات لحد 64 ميجا بتنزل أول ما تظهر قدامك."
+
+msgid "Fetch older history"
+msgstr "جلب السجل القديم"
+
+msgid "Asks your phone in the background for older messages in the open, pinned and ten most recent chats."
+msgstr "بيطلب من تليفونك في الخلفية الرسائل الأقدم للمحادثة المفتوحة والمثبتة وآخر عشر محادثات."
+
+msgid "Pause other media while recording or playing"
+msgstr "إيقاف الوسائط التانية وقت التسجيل أو التشغيل"
+
+msgid "Music and videos in other apps resume afterwards."
+msgstr "المزيكا والفيديوهات في البرامج التانية بتكمل بعدها."
+
+msgid "Keep chats archived"
+msgstr "إبقاء المحادثات في الأرشيف"
+
+msgid "When off, a new message brings an archived chat back to the list."
+msgstr "لو مقفول، أي رسالة جديدة بترجع المحادثة المؤرشفة للقايمة."
+
+msgid "Locked chats code"
+msgstr "كود المحادثات المقفولة"
+
+msgid "Opens the Locked tab on this computer. It hides chats, it does not encrypt them."
+msgstr "بيفتح تبويب المقفولة على الكمبيوتر ده. بيخفي المحادثات ومش بيشفرها."
+
+msgid "Secret code"
+msgstr "الكود السري"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Desktop notifications"
+msgstr "إشعارات سطح المكتب"
+
+msgid "For chats you are not looking at. Muted chats stay quiet."
+msgstr "للمحادثات اللي مش باصص عليها. المكتومة بتفضل ساكتة."
+
+msgid "Show message content in notifications"
+msgstr "إظهار محتوى الرسالة في الإشعارات"
+
+msgid "When off, they say only “New message”."
+msgstr "لو مقفول، الإشعار بيقول “رسالة جديدة” بس."
+
+msgid "Limit repeat notifications"
+msgstr "تقليل الإشعارات المتكررة"
+
+msgid "After one notification, a chat stays quiet for 10 minutes. Opening the chat resets this. In groups, mentions and replies to you still notify."
+msgstr "بعد أول إشعار المحادثة بتسكت 10 دقايق، وفتحها بيصفّر ده. في المجموعات، المنشن والرد عليك بيوصلوا برضه."
+
+msgid "Play sounds for group messages"
+msgstr "صوت لرسائل المجموعات"
+
+msgid "When off, only mentions and replies to you make a sound."
+msgstr "لو مقفول، المنشن والرد عليك بس اللي ليهم صوت."
+
+msgid "Privacy"
+msgstr "الخصوصية"
+
+msgid "Off for your account, so only groups get them."
+msgstr "مقفولة في حسابك، فالمجموعات بس اللي بيتبعتلها."
+
+msgid "Let people see when you read their messages."
+msgstr "خلي الناس تعرف انت قريت رسائلهم إمتى."
+
+msgid "Send read receipts"
+msgstr "إرسال إشعارات القراءة"
+
+msgid "Show when you are typing"
+msgstr "إظهار إنك بتكتب"
+
+msgid "Blocked contacts"
+msgstr "جهات الاتصال المحظورة"
+
+msgid "Manage"
+msgstr "إدارة"
+
+msgid "Could not load your account privacy. Trying again when ZapFast reconnects."
+msgstr "معرفناش نحمل خصوصية حسابك. هنحاول تاني لما ZapFast يتصل."
+
+msgid "Connect to WhatsApp to change your account privacy."
+msgstr "اتصل بواتساب عشان تغير خصوصية حسابك."
+
+msgid "Loading your account privacy…"
+msgstr "جاري تحميل خصوصية حسابك…"
+
+msgid "Change who is excluded on your phone."
+msgstr "غيّر المستثنيين من على تليفونك."
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Keep running when the window closes"
+msgstr "يفضل شغال لما تقفل النافذة"
+
+msgid "Quit from the tray or with Ctrl+Q."
+msgstr "اقفله من أيقونة الشريط أو بـ Ctrl+Q."
+
+msgid "Start at login"
+msgstr "يبدأ مع تسجيل الدخول"
+
+msgid "Starts in the tray, without a window."
+msgstr "بيبدأ في الشريط من غير نافذة."
+
+msgid "Check for updates"
+msgstr "البحث عن تحديثات"
+
+msgid "Asks GitHub once a day, sending only the ZapFast version."
+msgstr "بيسأل GitHub مرة في اليوم، وبيبعت إصدار ZapFast بس."
+
+msgid "Download updates automatically"
+msgstr "تنزيل التحديثات تلقائيًا"
+
+msgid "You still choose when to restart. Package managers and Flatpak update ZapFast themselves."
+msgstr "انت برضه اللي بتختار وقت إعادة التشغيل. مديري الحزم وFlatpak بيحدثوا ZapFast بنفسهم."
+
+#, rust-format
+msgid "Using {proxy} from the environment."
+msgstr "بيستخدم {proxy} من متغيرات النظام."
+
+msgid "For WhatsApp, media, and updates. Empty uses ALL_PROXY or HTTPS_PROXY."
+msgstr "لواتساب والوسائط والتحديثات. لو فاضي بيستخدم ALL_PROXY أو HTTPS_PROXY."
+
+msgid "Proxy"
+msgstr "بروكسي"
+
+msgid "GIPHY API key"
+msgstr "مفتاح GIPHY API"
+
+msgid "For GIF search. Replaces the key this build includes."
+msgstr "للبحث عن GIF. بيحل محل المفتاح اللي جاي مع النسخة."
+
+msgid "For GIF search. Get a free key at developers.giphy.com."
+msgstr "للبحث عن GIF. هات مفتاح مجاني من developers.giphy.com."
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Your name"
+msgstr "اسمك"
+
+msgctxt "profile"
+msgid "About"
+msgstr "الأخبار"
+
+msgid "Change profile picture"
+msgstr "تغيير صورة البروفايل"
+
+msgid "Unlink this computer"
+msgstr "إلغاء ربط الكمبيوتر ده"
+
+msgid "Add account"
+msgstr "إضافة حساب"
+
+msgid "Remove this account"
+msgstr "إزالة الحساب ده"
+
+msgid "Files"
+msgstr "الملفات"
+
+msgid "Open folder"
+msgstr "فتح الفولدر"
+
+msgid "Message archive"
+msgstr "أرشيف الرسائل"
+
+msgid "Downloads"
+msgstr "التنزيلات"
+
+msgid "Change…"
+msgstr "تغيير…"
+
+msgid "Use default"
+msgstr "استخدام الافتراضي"
+
+msgid "Storage used"
+msgstr "المساحة المستخدمة"
+
+msgid "Media cache"
+msgstr "كاش الوسائط"
+
+msgid "Images"
+msgstr "الصور"
+
+msgid "Videos and GIFs"
+msgstr "الفيديوهات والـ GIF"
+
+msgid "Stickers"
+msgstr "الملصقات"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Clear…"
+msgstr "مسح…"
+
+msgid "Log"
+msgstr "السجل"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "App lock"
+msgstr "قفل البرنامج"
+
+msgid "Asks for a password at start and after a while unused. It keeps people using this computer out of your chats and encrypts nothing more. A forgotten password means unlinking."
+msgstr "بيطلب كلمة سر عند الفتح وبعد فترة من غير استخدام. بيمنع اللي بيستخدم الكمبيوتر من محادثاتك ومش بيشفر حاجة زيادة. لو نسيت كلمة السر لازم تلغي الربط."
+
+msgid "Turn off…"
+msgstr "إيقاف…"
+
+msgid "Change password…"
+msgstr "تغيير كلمة السر…"
+
+msgid "Set password…"
+msgstr "تعيين كلمة سر…"
+
+msgid "Lock after"
+msgstr "اقفل بعد"
+
+msgid "Time without using ZapFast, also counted while it is in the tray. Ctrl+Shift+L locks it at once."
+msgstr "وقت من غير استخدام ZapFast، وبيتحسب وهو في الشريط كمان. Ctrl+Shift+L بيقفله فورًا."
+
+msgid "Set an app lock password"
+msgstr "عيّن كلمة سر للبرنامج"
+
+msgid "Change the app lock password"
+msgstr "غيّر كلمة سر البرنامج"
+
+msgid "Turn off the app lock"
+msgstr "إيقاف قفل البرنامج"
+
+msgid "Current password"
+msgstr "كلمة السر الحالية"
+
+#, rust-format
+msgid "New password, at least {count} characters"
+msgstr "كلمة سر جديدة، {count} حروف على الأقل"
+
+msgid "Type the new password again"
+msgstr "اكتب كلمة السر الجديدة تاني"
+
+#, rust-format
+msgid "The password needs at least {count} characters."
+msgstr "كلمة السر لازم تكون {count} حروف على الأقل."
+
+msgid "The two new passwords are different."
+msgstr "كلمتين السر الجداد مش زي بعض."
+
+msgid "Wrong password. Try again."
+msgstr "كلمة سر غلط. جرب تاني."
+
+msgid "Turn on"
+msgstr "تشغيل"
+
+msgid "Change password"
+msgstr "تغيير كلمة السر"
+
+msgid "Turn off"
+msgstr "إيقاف"
+
+msgid "Open themes folder"
+msgstr "فتح فولدر الثيمات"
+
+msgid "How to make a theme"
+msgstr "إزاي تعمل ثيم"
+
+msgid "Auto"
+msgstr "تلقائي"
+
+msgid "Add doodles"
+msgstr "إضافة رسومات"
+
+msgid "Show the default doodles over the selected colour."
+msgstr "إظهار الرسومات الافتراضية فوق اللون المختار."
+
+msgid "Choose image…"
+msgstr "اختار صورة…"
+
+msgid "Remove image"
+msgstr "إزالة الصورة"
+
+msgctxt "wallpaper colour"
+msgid "Theme"
+msgstr "لون الثيم"
+
+#, rust-format
+msgid "Photos, videos, stickers and files {account} downloaded to this computer. Clearing them keeps your messages; attachments download again when you open them."
+msgstr "الصور والفيديوهات والملصقات والملفات اللي {account} نزلها على الكمبيوتر ده. مسحها بيحتفظ برسائلك، والمرفقات بتنزل تاني لما تفتحها."
+
+msgid "Linked device"
+msgstr "جهاز مرتبط"
+
+msgid "Edit your name and About"
+msgstr "عدّل اسمك والأخبار"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "A native WhatsApp client built with Rust, egui, and whatsapp-rust."
+msgstr "برنامج واتساب أصلي مبني بـ Rust وegui وwhatsapp-rust."
+
+#, rust-format
+msgid "Update to {version}"
+msgstr "تحديث لـ {version}"
+
+msgid "Mention sound"
+msgstr "صوت المنشن"
+
+msgid "When a group mentions you or replies to you."
+msgstr "لما حد في مجموعة يعملك منشن أو يرد عليك."
+
+msgid "Message sound"
+msgstr "صوت الرسالة"
+
+msgid "Pidgin alert"
+msgstr "تنبيه Pidgin"
+
+msgid "System default"
+msgstr "افتراضي النظام"
+
+msgctxt "sound"
+msgid "None"
+msgstr "بدون"
+
+msgid "Return to the call"
+msgstr "رجوع للمكالمة"
+
+msgid "Wants to switch to video: turn on your camera to answer"
+msgstr "عايز يحول لفيديو: شغل الكاميرا عشان ترد"
+
+msgid "Their camera is off"
+msgstr "الكاميرا عنده مقفولة"
+
+msgid "Hide the call screen"
+msgstr "إخفاء شاشة المكالمة"
+
+msgid "Exit full screen"
+msgstr "الخروج من ملء الشاشة"
+
+msgid "Full screen"
+msgstr "ملء الشاشة"
+
+msgid "Connecting…"
+msgstr "جاري الاتصال…"
+
+msgid "Calling…"
+msgstr "بيتصل…"
+
+msgid "Ringing…"
+msgstr "بيرن…"
+
+msgid "Call ended"
+msgstr "المكالمة انتهت"
+
+msgid "Missed call"
+msgstr "مكالمة فائتة"
+
+msgid "Declined"
+msgstr "اترفضت"
+
+msgid "Busy"
+msgstr "مشغول"
+
+msgid "Could not connect"
+msgstr "معرفناش نتصل"
+
+msgid "No answer"
+msgstr "محدش رد"
+
+msgid "Connection lost"
+msgstr "الاتصال انقطع"
+
+msgid "Answered on another device"
+msgstr "اترد عليها من جهاز تاني"
+
+msgid "Declined on another device"
+msgstr "اترفضت من جهاز تاني"
+
+#, rust-format
+msgid "Microphone “{name}” is not available; using the system default"
+msgstr "المايك “{name}” مش متاح، هنستخدم افتراضي النظام"
+
+#, rust-format
+msgid "Speaker “{name}” is not available; using the system default"
+msgstr "السماعة “{name}” مش متاحة، هنستخدم افتراضي النظام"
+
+#, rust-format
+msgid "Camera “{name}” is not available"
+msgstr "الكاميرا “{name}” مش متاحة"
+
+msgid "No audio is arriving from this call"
+msgstr "مفيش صوت واصل من المكالمة دي"
+
+msgid "This call's audio cannot be decoded"
+msgstr "صوت المكالمة دي مش قادرين نفكه"
+
+msgid "The other side's audio is not getting through"
+msgstr "صوت الطرف التاني مش واصل"
+
+msgid "Start video"
+msgstr "بدء الفيديو"
+
+msgid "Turn the camera off"
+msgstr "قفل الكاميرا"
+
+msgid "Turn the camera on"
+msgstr "تشغيل الكاميرا"
+
+msgid "Devices"
+msgstr "الأجهزة"
+
+msgid "Microphone"
+msgstr "المايك"
+
+msgid "Speaker"
+msgstr "السماعة"
+
+msgid "Camera"
+msgstr "الكاميرا"
+
+msgid "First camera"
+msgstr "أول كاميرا"
+
+msgid "Incoming voice call"
+msgstr "مكالمة صوتية واردة"
+
+msgid "Incoming video call"
+msgstr "مكالمة فيديو واردة"
+
+#, rust-format
+msgid "Group voice call from {name}"
+msgstr "مكالمة صوتية جماعية من {name}"
+
+#, rust-format
+msgid "Group video call from {name}"
+msgstr "مكالمة فيديو جماعية من {name}"
+
+msgid "Incoming group voice call"
+msgstr "مكالمة صوتية جماعية واردة"
+
+msgid "Incoming group video call"
+msgstr "مكالمة فيديو جماعية واردة"
+
+msgid "Decline"
+msgstr "رفض"
+
+msgid "Accept"
+msgstr "قبول"
+
+msgid "Invited"
+msgstr "مدعو"
+
+msgid "Missed group voice call"
+msgstr "مكالمة صوتية جماعية فائتة"
+
+msgid "Missed group video call"
+msgstr "مكالمة فيديو جماعية فائتة"
+
+msgid "Group voice call"
+msgstr "مكالمة صوتية جماعية"
+
+msgid "Group video call"
+msgstr "مكالمة فيديو جماعية"
+
+msgid "Call link"
+msgstr "رابط مكالمة"
+
+msgid "No calls yet"
+msgstr "مفيش مكالمات لسه"
+
+msgid "Calls from your phone's call log and the ones you make here appear here."
+msgstr "مكالمات سجل تليفونك واللي بتعملها من هنا بتظهر هنا."
+
+msgid "Loading…"
+msgstr "جاري التحميل…"
+
+msgid "Reading this account's calls."
+msgstr "بنقرا مكالمات الحساب ده."
+
+msgid "No missed calls"
+msgstr "مفيش مكالمات فائتة"
+
+msgid "Choose All to see every call."
+msgstr "اختار الكل عشان تشوف كل المكالمات."
+
+msgid "No matching calls"
+msgstr "مفيش مكالمات مطابقة"
+
+#, rust-format
+msgid "{} participant"
+msgid_plural "{} participants"
+msgstr[0] "{} مشاركين"
+msgstr[1] "{} مشارك"
+msgstr[2] "{} مشاركين"
+msgstr[3] "{} مشاركين"
+msgstr[4] "{} مشارك"
+msgstr[5] "{} مشارك"
+
+msgid "Frequently contacted"
+msgstr "بتتواصل معاهم كتير"
+
+msgid "All contacts"
+msgstr "كل جهات الاتصال"
+
+#, rust-format
+msgid "Video call {name}"
+msgstr "مكالمة فيديو مع {name}"
+
+#, rust-format
+msgid "Voice call {name}"
+msgstr "مكالمة صوتية مع {name}"
+
+msgid "Start call"
+msgstr "بدء المكالمة"
+
+msgid "Call one person by voice or video, or choose a call in the list to see it."
+msgstr "كلم شخص صوت أو فيديو، أو اختار مكالمة من القايمة عشان تشوفها."
+
+msgid "Locked chat"
+msgstr "محادثة مقفولة"
+
+msgid "Unblock this contact to call them."
+msgstr "فك الحظر عن جهة الاتصال عشان تكلمها."
+
+msgid "Hang up the current call first"
+msgstr "اقفل المكالمة الحالية الأول"
+
+msgid "Incoming call"
+msgstr "مكالمة واردة"
+
+#, rust-format
+msgid "{caller} is calling {group}. ZapFast can't join group calls yet: answer on your phone."
+msgstr "{caller} بيتصل بـ {group}. ZapFast لسه ميقدرش يدخل المكالمات الجماعية: رد من تليفونك."
+
+#, rust-format
+msgid "{caller} is calling you and others. ZapFast can't join group calls yet: answer on your phone."
+msgstr "{caller} بيتصل بيك وبآخرين. ZapFast لسه ميقدرش يدخل المكالمات الجماعية: رد من تليفونك."
+
+#, rust-format
+msgid "Built with love by {name}"
+msgstr "اتعمل بحب بواسطة {name}"
+
+msgid "This message is no longer available."
+msgstr "الرسالة دي مبقتش متاحة."
+
+msgid "Played"
+msgstr "اتشغلت"
+
+msgid "Read"
+msgstr "اتقرت"
+
+msgid "Delivered"
+msgstr "وصلت"
+
+msgid "Time not recorded"
+msgstr "الوقت مش متسجل"
+
+msgid "No receipts were recorded for this message. Details are available for messages sent from now on."
+msgstr "مفيش إيصالات متسجلة للرسالة دي. التفاصيل متاحة للرسائل اللي تتبعت من دلوقتي."
+
+msgid "Some receipts for this message were not recorded. Details are complete for messages sent from now on."
+msgstr "بعض إيصالات الرسالة دي مش متسجلة. التفاصيل كاملة للرسائل اللي تتبعت من دلوقتي."
+
+msgid "Played by"
+msgstr "شغلها"
+
+msgid "Read by"
+msgstr "قراها"
+
+msgid "Delivered to"
+msgstr "وصلت لـ"
+
+#, rust-format
+msgid "{} remaining"
+msgid_plural "{} remaining"
+msgstr[0] "فاضل {}"
+msgstr[1] "فاضل {}"
+msgstr[2] "فاضل {}"
+msgstr[3] "فاضل {}"
+msgstr[4] "فاضل {}"
+msgstr[5] "فاضل {}"
+
+msgid "No one yet"
+msgstr "محدش لسه"
+
+msgid "Could not check the number. Please try again."
+msgstr "معرفناش نتأكد من الرقم. جرب تاني."
+
+msgid "This number is not on WhatsApp"
+msgstr "الرقم ده مش على واتساب"
+
+msgid "Not connected to WhatsApp"
+msgstr "مش متصل بواتساب"
+
+msgid "Enter a valid international phone number"
+msgstr "اكتب رقم دولي صحيح"
+
+msgid "Could not delete the removed account's files"
+msgstr "معرفناش نمسح ملفات الحساب المتشال"
+
+#, rust-format
+msgid "A label named “{name}” already exists."
+msgstr "فيه تصنيف اسمه “{name}” قبل كده."
+
+#, rust-format
+msgid "{name} (You)"
+msgstr "{name} (انت)"
+
+msgid "Media cache cleared"
+msgstr "اتمسح كاش الوسائط"
+
+msgid "Star removed"
+msgstr "اتشالت النجمة"
+
+msgid "Pinned for 7 days"
+msgstr "اتثبتت لمدة 7 أيام"
+
+msgid "Pin removed"
+msgstr "اتشال التثبيت"
+
+#, rust-format
+msgid "Saved {path}. Messages: {messages}; attachments: {files}; unavailable: {missing}."
+msgstr "اتحفظ {path}. الرسائل: {messages}، المرفقات: {files}، غير المتاحة: {missing}."
+
+msgid "Loading chat history"
+msgstr "جاري تحميل سجل المحادثة"
+
+msgid "Could not use this image"
+msgstr "معرفناش نستخدم الصورة دي"
+
+msgid "Could not use this picture."
+msgstr "معرفناش نستخدم الصورة دي."
+
+msgid "This chat already has three pinned messages"
+msgstr "المحادثة دي فيها تلات رسائل مثبتة بالفعل"
+
+msgid "WhatsApp hasn't turned on group calls from a computer for your account yet. Ask someone in the group to call it, and answer here."
+msgstr "واتساب لسه مفعلش المكالمات الجماعية من الكمبيوتر لحسابك. اطلب من حد في المجموعة يبدأها ورد من هنا."
+
+msgid "ZapFast can't join group calls yet: open the link on your phone."
+msgstr "ZapFast لسه ميقدرش يدخل المكالمات الجماعية: افتح الرابط على تليفونك."
+
+msgid "Connect to WhatsApp to change disappearing messages."
+msgstr "اتصل بواتساب عشان تغير الرسائل ذاتية الاختفاء."
+
+msgid "Could not change disappearing messages."
+msgstr "معرفناش نغير الرسائل ذاتية الاختفاء."
+
+msgid "Only admins can change disappearing messages."
+msgstr "المشرفين بس يقدروا يغيروا الرسائل ذاتية الاختفاء."
+
+msgid "Connect to WhatsApp to archive this chat"
+msgstr "اتصل بواتساب عشان تأرشف المحادثة"
+
+msgid "Connect to WhatsApp to unarchive this chat"
+msgstr "اتصل بواتساب عشان تخرجها من الأرشيف"
+
+msgid "Could not read this chat. Try again"
+msgstr "معرفناش نقرا المحادثة دي. جرب تاني"
+
+msgid "Could not confirm archiving on WhatsApp. Try again"
+msgstr "معرفناش نأكد الأرشفة على واتساب. جرب تاني"
+
+msgid "Could not confirm unarchiving on WhatsApp. Try again"
+msgstr "معرفناش نأكد إلغاء الأرشفة على واتساب. جرب تاني"
+
+msgid "WhatsApp updated this chat, but ZapFast could not save the change"
+msgstr "واتساب حدّث المحادثة دي بس ZapFast معرفش يحفظ التغيير"
+
+msgid "Connecting"
+msgstr "جاري الاتصال"
+
+msgid "Unblock this contact to send messages."
+msgstr "فك الحظر عن جهة الاتصال عشان تبعت رسائل."
+
+msgid "Not sent: ZapFast is not connected to WhatsApp."
+msgstr "متبعتتش: ZapFast مش متصل بواتساب."
+
+msgid "Not sent: the message you’re replying to isn’t available on this computer. Cancel the reply to send without a quote."
+msgstr "متبعتتش: الرسالة اللي بترد عليها مش موجودة على الكمبيوتر ده. الغي الرد عشان تبعت من غير اقتباس."
+
+msgid "Not sent: view-once mode is available for one photo at a time."
+msgstr "متبعتتش: العرض مرة واحدة متاح لصورة واحدة كل مرة."
+
+msgid "A selected chat is no longer writable"
+msgstr "واحدة من المحادثات المختارة مبقتش تقبل رسائل"
+
+msgid "Added to favorites"
+msgstr "اتضافت للمفضلة"
+
+msgid "Sending the sticker pack…"
+msgstr "جاري إرسال حزمة الملصقات…"
+
+#, rust-format
+msgid "You have {limit} labels, the most ZapFast keeps."
+msgstr "عندك {limit} تصنيف، ده أقصى عدد ZapFast بيحتفظ بيه."
+
+msgid "No chat open"
+msgstr "مفيش محادثة مفتوحة"
+
+msgid "Loading the replied message"
+msgstr "جاري تحميل الرسالة المردود عليها"
+
+msgid "Invite link copied"
+msgstr "اتنسخ رابط الدعوة"
+
+#, rust-format
+msgid "{}: {}"
+msgstr "{}: {}"
+
+msgid "The old link no longer works. Here is a new one."
+msgstr "الرابط القديم مبقاش شغال. ده رابط جديد."
+
+#, rust-format
+msgid "{count} person added to the group"
+msgid_plural "{count} people added to the group"
+msgstr[0] "اتضاف {count} أشخاص للمجموعة"
+msgstr[1] "اتضاف {count} شخص للمجموعة"
+msgstr[2] "اتضاف {count} أشخاص للمجموعة"
+msgstr[3] "اتضاف {count} أشخاص للمجموعة"
+msgstr[4] "اتضاف {count} شخص للمجموعة"
+msgstr[5] "اتضاف {count} شخص للمجموعة"
+
+msgid "This file is no longer on this computer. Download it again."
+msgstr "الملف ده مبقاش على الكمبيوتر. نزله تاني."
+
+msgid "App lock password saved"
+msgstr "اتحفظت كلمة سر البرنامج"
+
+msgid "App lock turned off"
+msgstr "اتوقف قفل البرنامج"
+
+msgid "This video opens in your system player"
+msgstr "الفيديو ده بيفتح في مشغل النظام"
+
+msgid "Replied message not found"
+msgstr "الرسالة المردود عليها مش موجودة"
+
+msgid "Copied image"
+msgstr "اتنسخت الصورة"
+
+msgid "Failed to copy image"
+msgstr "معرفناش ننسخ الصورة"
+
+msgctxt "label colour"
+msgid "Blue"
+msgstr "أزرق"
+
+msgctxt "label colour"
+msgid "Green"
+msgstr "أخضر"
+
+msgctxt "label colour"
+msgid "Yellow"
+msgstr "أصفر"
+
+msgctxt "label colour"
+msgid "Orange"
+msgstr "برتقالي"
+
+msgctxt "label colour"
+msgid "Red"
+msgstr "أحمر"
+
+msgctxt "label colour"
+msgid "Pink"
+msgstr "بمبي"
+
+msgctxt "label colour"
+msgid "Purple"
+msgstr "بنفسجي"
+
+msgctxt "label colour"
+msgid "Teal"
+msgstr "تركواز"
+
+msgctxt "label colour"
+msgid "Grey"
+msgstr "رمادي"
+
+msgctxt "label colour"
+msgid "Sky blue"
+msgstr "سماوي"
+
+msgctxt "label colour"
+msgid "Colour"
+msgstr "لون"
+
+msgid "Manage labels"
+msgstr "إدارة التصنيفات"
+
+msgid "Manage labels…"
+msgstr "إدارة التصنيفات…"
+
+msgid "Labels stay on this computer. They do not reach your phone or anyone you chat with."
+msgstr "التصنيفات بتفضل على الكمبيوتر ده. مبتوصلش تليفونك ولا أي حد بتكلمه."
+
+msgid "New label"
+msgstr "تصنيف جديد"
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "No labels yet. Create one above, then add chats to it from their right-click menu."
+msgstr "مفيش تصنيفات لسه. اعمل واحد فوق، وبعدين ضيف محادثات من قايمة الكليك يمين."
+
+msgid "Next colour"
+msgstr "اللون اللي بعده"
+
+#, rust-format
+msgid "{} chat"
+msgid_plural "{} chats"
+msgstr[0] "{} محادثات"
+msgstr[1] "{} محادثة"
+msgstr[2] "{} محادثات"
+msgstr[3] "{} محادثات"
+msgstr[4] "{} محادثة"
+msgstr[5] "{} محادثة"
+
+msgid "Rename or recolour"
+msgstr "إعادة تسمية أو تغيير اللون"
+
+msgid "Delete this label. Its chats keep their messages."
+msgstr "حذف التصنيف ده. محادثاته هتحتفظ برسائلها."
+
+msgid "Emoji"
+msgstr "إيموجي"
+
+msgid "React to message"
+msgstr "تفاعل مع الرسالة"
+
+msgid "Close reactions"
+msgstr "إغلاق التفاعلات"
+
+msgid "Search emoji"
+msgstr "ابحث عن إيموجي"
+
+msgid "Search GIFs via GIPHY"
+msgstr "ابحث عن GIF عن طريق GIPHY"
+
+msgid "Searching…"
+msgstr "جاري البحث…"
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "Load more"
+msgstr "تحميل المزيد"
+
+msgid "Search for a GIF or browse trending results."
+msgstr "ابحث عن GIF أو اتفرج على الرائج."
+
+msgid "Recent"
+msgstr "الأخيرة"
+
+msgid "Received"
+msgstr "المستلمة"
+
+msgid "Add stickers"
+msgstr "إضافة ملصقات"
+
+msgid "Search by emoji, word, or pack"
+msgstr "ابحث بإيموجي أو كلمة أو حزمة"
+
+msgid "No stickers match your search."
+msgstr "مفيش ملصقات مطابقة."
+
+msgid "Loading your stickers…"
+msgstr "جاري تحميل ملصقاتك…"
+
+msgid "Stickers you send appear here."
+msgstr "الملصقات اللي بتبعتها بتظهر هنا."
+
+msgid "Right-click any sticker to add it to your favorites. They stay in sync with your phone."
+msgstr "كليك يمين على أي ملصق تضيفه للمفضلة. بتتزامن مع تليفونك."
+
+msgid "Stickers people send you appear here."
+msgstr "الملصقات اللي الناس بتبعتهالك بتظهر هنا."
+
+msgid "Remove this pack"
+msgstr "إزالة الحزمة دي"
+
+msgid "Send this pack to the chat"
+msgstr "إرسال الحزمة دي للمحادثة"
+
+msgid "Nothing here yet. Right-click any sticker to add it to this pack."
+msgstr "مفيش حاجة هنا لسه. كليك يمين على أي ملصق تضيفه للحزمة."
+
+msgid "Import a pack"
+msgstr "استيراد حزمة"
+
+msgid "Paste a signal.art link from signalstickers.org, or open a .wastickers file."
+msgstr "الصق رابط signal.art من signalstickers.org، أو افتح ملف .wastickers."
+
+msgid "Make your own"
+msgstr "اعمل بنفسك"
+
+msgid "Start a pack, then right-click any sticker to add it. Or turn a picture into a sticker."
+msgstr "ابدأ حزمة وبعدين كليك يمين على أي ملصق تضيفه. أو حول صورة لملصق."
+
+msgid "Make a sticker from a picture…"
+msgstr "اعمل ملصق من صورة…"
+
+msgid "Create pack"
+msgstr "إنشاء حزمة"
+
+msgid "New pack…"
+msgstr "حزمة جديدة…"
+
+msgid "Find packs"
+msgstr "دوّر على حزم"
+
+msgid "Paste a signal.art link"
+msgstr "الصق رابط signal.art"
+
+msgid "Browse signalstickers.org"
+msgstr "تصفح signalstickers.org"
+
+msgid "Importing the pack…"
+msgstr "جاري استيراد الحزمة…"
+
+msgid "Remove from recents"
+msgstr "إزالة من الأخيرة"
+
+msgid "Close search"
+msgstr "إغلاق البحث"
+
+msgid "Filter by date"
+msgstr "فلترة بالتاريخ"
+
+#, rust-format
+msgid "Search messages with {}"
+msgstr "ابحث في الرسائل مع {}"
+
+msgid "No messages found"
+msgstr "مفيش رسائل"
+
+msgid "Try another word or pick a different day."
+msgstr "جرب كلمة تانية أو يوم مختلف."
+
+#, rust-format
+msgid "Only the newest {} matches are listed. Narrow the search or pick a day."
+msgstr "ظاهر أحدث {} نتيجة بس. ضيّق البحث أو اختار يوم."
+
+msgid "Clear the day filter"
+msgstr "مسح فلتر اليوم"
+
+msgid "Next month"
+msgstr "الشهر اللي بعده"
+
+msgid "Previous month"
+msgstr "الشهر اللي قبله"
+
+msgctxt "privacy"
+msgid "Last seen"
+msgstr "آخر ظهور"
+
+msgctxt "privacy"
+msgid "Online"
+msgstr "متصل الآن"
+
+msgctxt "privacy"
+msgid "Profile photo"
+msgstr "صورة البروفايل"
+
+msgctxt "privacy"
+msgid "About"
+msgstr "الأخبار"
+
+msgctxt "privacy"
+msgid "Groups"
+msgstr "المجموعات"
+
+msgctxt "privacy"
+msgid "Read receipts"
+msgstr "إشعارات القراءة"
+
+msgctxt "privacy"
+msgid "Calls"
+msgstr "المكالمات"
+
+msgid "Who can add you to groups."
+msgstr "مين يقدر يضيفك لمجموعات."
+
+msgid "For your whole account. Groups always send them."
+msgstr "لحسابك كله. المجموعات بتبعتها دايمًا."
+
+msgctxt "privacy"
+msgid "Everyone"
+msgstr "الجميع"
+
+msgctxt "privacy"
+msgid "My contacts"
+msgstr "جهات اتصالي"
+
+msgctxt "privacy"
+msgid "My contacts except…"
+msgstr "جهات اتصالي ماعدا…"
+
+msgctxt "privacy"
+msgid "Nobody"
+msgstr "لا أحد"
+
+msgctxt "privacy"
+msgid "Same as last seen"
+msgstr "زي آخر ظهور"
+
+msgctxt "privacy"
+msgid "Silence unknown callers"
+msgstr "كتم المتصلين المجهولين"
+
+msgid "Cancel (Esc)"
+msgstr "إلغاء (Esc)"
+
+msgid "Keep this crop"
+msgstr "حفظ القص ده"
+
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+msgid "Turn right"
+msgstr "لف يمين"
+
+msgid "Turn left"
+msgstr "لف شمال"
+
+msgid "Close preview (Esc)"
+msgstr "إغلاق المعاينة (Esc)"
+
+msgid "Open in another app"
+msgstr "فتح في برنامج تاني"
+
+msgid "Zoom in"
+msgstr "تكبير"
+
+msgid "Fit"
+msgstr "ملائمة"
+
+msgid "Show at original size"
+msgstr "عرض بالحجم الأصلي"
+
+msgid "Fit to the window (0)"
+msgstr "ملائمة للنافذة (0)"
+
+msgid "Zoom out"
+msgstr "تصغير"
+
+msgid "Show in the chat"
+msgstr "إظهار في المحادثة"
+
+msgid "Show the photo"
+msgstr "عرض الصورة"
+
+msgid "Play motion photo"
+msgstr "تشغيل الصورة المتحركة"
+
+msgid "This image could not be displayed in ZapFast."
+msgstr "معرفناش نعرض الصورة دي في ZapFast."
+
+msgid "Open externally"
+msgstr "فتح برا البرنامج"
+
+msgid "Play or pause the video"
+msgstr "تشغيل أو إيقاف الفيديو"
+
+msgid "ZapFast is locked"
+msgstr "ZapFast مقفول"
+
+msgid "Unlinking this computer…"
+msgstr "جاري إلغاء ربط الكمبيوتر…"
+
+msgid "Enter your password to unlock."
+msgstr "اكتب كلمة السر للفتح."
+
+msgid "Password"
+msgstr "كلمة السر"
+
+#, rust-format
+msgid "Too many wrong passwords. Try again in {seconds} s."
+msgstr "محاولات غلط كتير. جرب تاني بعد {seconds} ث."
+
+msgid "Unlock"
+msgstr "فتح"
+
+msgid "Forgot password? Unlink this computer"
+msgstr "نسيت كلمة السر؟ الغي ربط الكمبيوتر"
+
+msgid "Without the password, the only way back in is to unlink. This removes the device from WhatsApp, deletes the chats stored here, and turns the app lock off. You can link again with a new code."
+msgstr "من غير كلمة السر، الطريقة الوحيدة إنك تلغي الربط. ده بيشيل الجهاز من واتساب ويمسح المحادثات المتخزنة هنا ويوقف قفل البرنامج. تقدر تربط تاني بكود جديد."
+
+msgctxt "notification"
+msgid "New message"
+msgstr "رسالة جديدة"
+
+msgid "After 1 minute"
+msgstr "بعد دقيقة"
+
+msgid "After 15 minutes"
+msgstr "بعد 15 دقيقة"
+
+msgid "After 1 hour"
+msgstr "بعد ساعة"
+
+msgid "Direct messages"
+msgstr "الرسائل الخاصة"
+
+msgid "Direct messages and groups"
+msgstr "الرسائل الخاصة والمجموعات"
+
+#, rust-format
+msgid "Account {id}"
+msgstr "حساب {id}"
+
+msgid "Switch account"
+msgstr "تبديل الحساب"
+
+msgid "Not linked"
+msgstr "مش مربوط"
+
+msgid "Mute notifications"
+msgstr "كتم الإشعارات"
+
+msgid "Unmute notifications"
+msgstr "إلغاء كتم الإشعارات"
+
+#, rust-format
+msgid "{count} unread chats"
+msgstr "{count} محادثة غير مقروءة"
+
+msgid "notifications muted"
+msgstr "الإشعارات مكتومة"
+
+msgid "Use another account"
+msgstr "استخدم حساب تاني"
+
+msgid "Media, links and docs"
+msgstr "الوسائط والروابط والمستندات"
+
+msgid "Group info"
+msgstr "معلومات المجموعة"
+
+msgid "Channel info"
+msgstr "معلومات القناة"
+
+msgid "Contact info"
+msgstr "معلومات جهة الاتصال"
+
+msgid "View photo"
+msgstr "عرض الصورة"
+
+msgid "Edit group name"
+msgstr "تعديل اسم المجموعة"
+
+msgid "Saving…"
+msgstr "جاري الحفظ…"
+
+msgid "Add group description"
+msgstr "إضافة وصف للمجموعة"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Edit group description"
+msgstr "تعديل وصف المجموعة"
+
+msgid "Group permissions"
+msgstr "صلاحيات المجموعة"
+
+msgid "Add members"
+msgstr "إضافة أعضاء"
+
+#, rust-format
+msgid "Options for {name}"
+msgstr "خيارات {name}"
+
+msgid "Group admin"
+msgstr "مشرف المجموعة"
+
+#, rust-format
+msgid "{}+"
+msgstr "{}+"
+
+msgid "Could not list the media."
+msgstr "معرفناش نعرض الوسائط."
+
+msgid "Try again"
+msgstr "جرب تاني"
+
+msgid "No media"
+msgstr "مفيش وسائط"
+
+msgid "Photos and videos shared in this chat will show here."
+msgstr "الصور والفيديوهات اللي اتشاركت هنا هتظهر هنا."
+
+msgid "No documents"
+msgstr "مفيش مستندات"
+
+msgid "Files shared in this chat will show here."
+msgstr "الملفات اللي اتشاركت هنا هتظهر هنا."
+
+#, rust-format
+msgid "{} page"
+msgid_plural "{} pages"
+msgstr[0] "{} صفحات"
+msgstr[1] "{} صفحة"
+msgstr[2] "{} صفحات"
+msgstr[3] "{} صفحات"
+msgstr[4] "{} صفحة"
+msgstr[5] "{} صفحة"
+
+msgid "No links"
+msgstr "مفيش روابط"
+
+msgid "Links shared in this chat will show here."
+msgstr "الروابط اللي اتشاركت هنا هتظهر هنا."
+
+msgid "Only the newest items are listed."
+msgstr "ظاهر الأحدث بس."
+
+msgctxt "info tab"
+msgid "Media"
+msgstr "الوسائط"
+
+msgctxt "info tab"
+msgid "Docs"
+msgstr "المستندات"
+
+msgctxt "info tab"
+msgid "Links"
+msgstr "الروابط"
+
+msgid "Invite via link"
+msgstr "دعوة برابط"
+
+msgid "Getting the link…"
+msgstr "جاري جلب الرابط…"
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Make group admin"
+msgstr "خليه مشرف"
+
+msgid "Dismiss as admin"
+msgstr "إلغاء الإشراف"
+
+msgid "Remove from group"
+msgstr "إزالة من المجموعة"
+
+msgid "Admins can:"
+msgstr "المشرفين يقدروا:"
+
+msgid "Members can:"
+msgstr "الأعضاء يقدروا:"
+
+msgid "Change group photo"
+msgstr "تغيير صورة المجموعة"
+
+msgid "Change photo"
+msgstr "تغيير الصورة"
+
+msgid "Remove photo"
+msgstr "إزالة الصورة"
+
+msgid "Group description"
+msgstr "وصف المجموعة"
+
+msgid "Save description"
+msgstr "حفظ الوصف"
+
+msgid "Group name"
+msgstr "اسم المجموعة"
+
+msgid "Save name (Enter)"
+msgstr "حفظ الاسم (Enter)"
+
+msgid "Cancel (Escape)"
+msgstr "إلغاء (Escape)"
+
+msgid "A native WhatsApp client."
+msgstr "برنامج واتساب أصلي."
+
+msgid "Connecting to WhatsApp…"
+msgstr "جاري الاتصال بواتساب…"
+
+msgid "Linked. Waiting for your chats…"
+msgstr "اتربط. مستنيين محادثاتك…"
+
+msgid "This computer was unlinked from your phone. Requesting a new code."
+msgstr "تليفونك لغى ربط الكمبيوتر ده. بنطلب كود جديد."
+
+msgid "Requesting a new code…"
+msgstr "جاري طلب كود جديد…"
+
+msgid "Start over…"
+msgstr "ابدأ من الأول…"
+
+#, rust-format
+msgid "Requesting a code for +{phone}…"
+msgstr "جاري طلب كود لـ +{phone}…"
+
+msgid "Waiting for a code from WhatsApp…"
+msgstr "مستنيين كود من واتساب…"
+
+msgid "Unofficial client. Using it may be against WhatsApp's terms of service."
+msgstr "برنامج غير رسمي. استخدامه ممكن يخالف شروط خدمة واتساب."
+
+msgid "Link this computer"
+msgstr "اربط الكمبيوتر ده"
+
+msgid "Open WhatsApp on your phone"
+msgstr "افتح واتساب على تليفونك"
+
+msgid "Tap Menu or Settings, then Linked devices"
+msgstr "اضغط على القايمة أو الإعدادات، وبعدين الأجهزة المرتبطة"
+
+msgid "Tap Link a device and point the phone at this code"
+msgstr "اضغط ربط جهاز ووجّه التليفون على الكود ده"
+
+msgid "Link with phone number instead"
+msgstr "الربط برقم التليفون بدل كده"
+
+msgid "Enter this code on your phone"
+msgstr "اكتب الكود ده على تليفونك"
+
+#, rust-format
+msgid "for +{phone}"
+msgstr "لـ +{phone}"
+
+msgid "Tap Link a device, then Link with phone number instead"
+msgstr "اضغط ربط جهاز، وبعدين الربط برقم التليفون"
+
+msgid "Calls"
+msgstr "المكالمات"
+
+msgid "Starred messages"
+msgstr "الرسائل المميزة"
+
+msgid "Archived"
+msgstr "الأرشيف"
+
+msgid "Locked"
+msgstr "المقفولة"
+
+#, rust-format
+msgid "Drop to send to {name}"
+msgstr "سيبه هنا عشان تبعته لـ {name}"
+
+#, rust-format
+msgid "Loading chat history… {percent}%"
+msgstr "جاري تحميل سجل المحادثات… {percent}%"
+
+msgid "Loading chat history…"
+msgstr "جاري تحميل سجل المحادثات…"
+
+#, rust-format
+msgid "ZapFast {version} is available"
+msgstr "ZapFast {version} متاح"
+
+#, rust-format
+msgid "Offline ({reason}). Reconnecting…"
+msgstr "غير متصل ({reason}). بنعيد الاتصال…"
+
+msgid "Not linked to a phone"
+msgstr "مش مربوط بتليفون"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Dismiss"
+msgstr "تجاهل"
+
+msgid "Copy this message"
+msgstr "نسخ الرسالة دي"
+
+msgid "Minimize"
+msgstr "تصغير"
+
+msgid "Maximize"
+msgstr "تكبير"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Add group members"
+msgstr "إضافة أعضاء للمجموعة"
+
+msgctxt "add group members"
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Choose at least one person"
+msgstr "اختار شخص واحد على الأقل"
+
+#, rust-format
+msgid "Remove {name}"
+msgstr "إزالة {name}"
+
+msgid "Add group photo"
+msgstr "إضافة صورة للمجموعة"
+
+msgid "Group name (required)"
+msgstr "اسم المجموعة (مطلوب)"
+
+#, rust-format
+msgid "{count} member besides you"
+msgid_plural "{count} members besides you"
+msgstr[0] "{count} أعضاء غيرك"
+msgstr[1] "{count} عضو غيرك"
+msgstr[2] "{count} أعضاء غيرك"
+msgstr[3] "{count} أعضاء غيرك"
+msgstr[4] "{count} عضو غيرك"
+msgstr[5] "{count} عضو غيرك"
+
+msgid "Creating the group…"
+msgstr "جاري إنشاء المجموعة…"
+
+msgid "Edit group settings"
+msgstr "تعديل إعدادات المجموعة"
+
+msgid "Send new messages"
+msgstr "إرسال رسائل جديدة"
+
+msgid "Add other members"
+msgstr "إضافة أعضاء تانيين"
+
+msgid "Approve new members"
+msgstr "الموافقة على الأعضاء الجدد"
+
+msgid "Change the group's name, photo, description and disappearing messages."
+msgstr "تغيير اسم المجموعة وصورتها ووصفها والرسائل ذاتية الاختفاء."
+
+msgid "Write in the group."
+msgstr "الكتابة في المجموعة."
+
+msgid "Add people to the group."
+msgstr "إضافة ناس للمجموعة."
+
+msgid "When turned on, admins must approve anyone who wants to join."
+msgstr "لو شغال، لازم المشرفين يوافقوا على أي حد عايز ينضم."
+
+msgid "Connect to WhatsApp to change the group."
+msgstr "اتصل بواتساب عشان تغير المجموعة."
+
+msgid "WhatsApp did not answer in time. Try again."
+msgstr "واتساب مردش في الوقت. جرب تاني."
+
+msgid "Only group admins can do that."
+msgstr "المشرفين بس يقدروا يعملوا ده."
+
+msgid "Too many changes at once. Try again later."
+msgstr "تغييرات كتير مرة واحدة. جرب بعدين."
+
+msgid "Could not change the group. Try again."
+msgstr "معرفناش نغير المجموعة. جرب تاني."
+
+msgid "Connect to WhatsApp to see the invite link."
+msgstr "اتصل بواتساب عشان تشوف رابط الدعوة."
+
+msgid "Only group admins can see the invite link."
+msgstr "المشرفين بس يقدروا يشوفوا رابط الدعوة."
+
+msgid "Could not get the invite link."
+msgstr "معرفناش نجيب رابط الدعوة."
+
+#, rust-format
+msgid "{names} could not be added to the group. Their privacy settings may not allow it. You can send them the invite link."
+msgstr "معرفناش نضيف {names} للمجموعة. ممكن إعدادات الخصوصية عندهم مش سامحة. تقدر تبعتلهم رابط الدعوة."
+
+#, rust-format
+msgid "{names} left the group recently and cannot be added back yet."
+msgstr "{names} خرج من المجموعة قريب ومينفعش يتضاف تاني دلوقتي."
+
+#, rust-format
+msgid "The group is full. {names} could not be added."
+msgstr "المجموعة مليانة. معرفناش نضيف {names}."
+
+#, rust-format
+msgid "{names} could not be added to the group."
+msgstr "معرفناش نضيف {names} للمجموعة."
+
+#, rust-format
+msgid "{name} is now a group admin."
+msgstr "{name} بقى مشرف في المجموعة."
+
+#, rust-format
+msgid "{name} is no longer a group admin."
+msgstr "{name} مبقاش مشرف في المجموعة."
+
+#, rust-format
+msgid "{name} was removed from the group."
+msgstr "{name} اتشال من المجموعة."
+
+msgid "Question"
+msgstr "السؤال"
+
+msgid "Ask a question"
+msgstr "اسأل سؤال"
+
+msgid "Answers"
+msgstr "الإجابات"
+
+#, rust-format
+msgid "Answer {index}"
+msgstr "الإجابة {index}"
+
+msgid "Remove answer"
+msgstr "إزالة الإجابة"
+
+msgid "Add answer"
+msgstr "إضافة إجابة"
+
+msgid "Allow multiple answers"
+msgstr "السماح بأكتر من إجابة"
+
+msgid "Sending…"
+msgstr "جاري الإرسال…"
+
+msgid "Send poll"
+msgstr "إرسال الاستطلاع"
+
+msgid "Select one answer"
+msgstr "اختار إجابة واحدة"
+
+msgid "Select answers"
+msgstr "اختار إجابات"
+
+msgid "Sending vote…"
+msgstr "جاري إرسال التصويت…"
+
+msgid "Waiting for your phone · earlier votes may be missing"
+msgstr "مستنيين تليفونك · ممكن أصوات قديمة تكون ناقصة"
+
+msgid "Loading earlier votes from your phone…"
+msgstr "جاري تحميل الأصوات القديمة من تليفونك…"
+
+msgid "Earlier votes have not been loaded yet"
+msgstr "الأصوات القديمة لسه متحملتش"
+
+#, rust-format
+msgid "{} voter"
+msgid_plural "{} voters"
+msgstr[0] "{} مصوّتين"
+msgstr[1] "{} مصوّت"
+msgstr[2] "{} مصوّتين"
+msgstr[3] "{} مصوّتين"
+msgstr[4] "{} مصوّت"
+msgstr[5] "{} مصوّت"
+
+msgid "Voting key unavailable · use your phone"
+msgstr "مفتاح التصويت مش متاح · استخدم تليفونك"
+
+msgid "Reconnect to vote"
+msgstr "اتصل تاني عشان تصوت"
+
+msgid "Show votes"
+msgstr "عرض الأصوات"
+
+msgid "Poll results"
+msgstr "نتايج الاستطلاع"
+
+msgid "This poll is no longer available."
+msgstr "الاستطلاع ده مبقاش متاح."
+
+msgid "Earlier votes may still be missing. Results update as they arrive."
+msgstr "ممكن أصوات قديمة لسه ناقصة. النتايج بتتحدث أول ما توصل."
+
+#, rust-format
+msgid "{} vote"
+msgid_plural "{} votes"
+msgstr[0] "{} أصوات"
+msgstr[1] "{} صوت"
+msgstr[2] "{} أصوات"
+msgstr[3] "{} أصوات"
+msgstr[4] "{} صوت"
+msgstr[5] "{} صوت"
+
+msgid "Participant details are not available yet"
+msgstr "تفاصيل المشاركين لسه مش متاحة"
+
+msgid "Update ZapFast"
+msgstr "تحديث ZapFast"
+
+msgid "Close update"
+msgstr "إغلاق التحديث"
+
+msgid "Release notes"
+msgstr "ملاحظات الإصدار"
+
+msgid "Checking download…"
+msgstr "جاري فحص التنزيل…"
+
+msgid "Downloading update…"
+msgstr "جاري تنزيل التحديث…"
+
+#, rust-format
+msgid "{received} of {total} MB"
+msgstr "{received} من {total} ميجا"
+
+msgid "Ready to install"
+msgstr "جاهز للتثبيت"
+
+msgid "Finish any unsent messages or recordings before restarting. ZapFast will briefly disconnect, then reconnect automatically."
+msgstr "خلص أي رسائل أو تسجيلات متبعتتش قبل إعادة التشغيل. ZapFast هيفصل لحظة ويتصل تاني لوحده."
+
+msgid "Restart to update"
+msgstr "إعادة التشغيل للتحديث"
+
+msgid "Preparing to restart…"
+msgstr "جاري التجهيز لإعادة التشغيل…"
+
+msgid "Download from GitHub"
+msgstr "تنزيل من GitHub"
+
+msgid "Retry download"
+msgstr "إعادة محاولة التنزيل"
+
+msgid "Download update"
+msgstr "تنزيل التحديث"
+
+#, rust-format
+msgid "Messages in {name}"
+msgstr "الرسائل في {name}"
+
+#, rust-format
+msgid "Messages with {name}"
+msgstr "الرسائل مع {name}"
+
+#, rust-format
+msgid "replying to {name}: {text}"
+msgstr "رد على {name}: {text}"
+
+msgid "forwarded"
+msgstr "معاد توجيهها"
+
+msgid "edited"
+msgstr "معدّلة"
+
+msgid "starred"
+msgstr "مميزة بنجمة"
+
+msgid "pinned"
+msgstr "مثبتة"
+
+#, rust-format
+msgid "reactions: {reactions}"
+msgstr "التفاعلات: {reactions}"
+
+#, rust-format
+msgid "{count} photo"
+msgid_plural "{count} photos"
+msgstr[0] "{count} صور"
+msgstr[1] "{count} صورة"
+msgstr[2] "{count} صور"
+msgstr[3] "{count} صور"
+msgstr[4] "{count} صورة"
+msgstr[5] "{count} صورة"
+
+#, rust-format
+msgid "{count} video"
+msgid_plural "{count} videos"
+msgstr[0] "{count} فيديوهات"
+msgstr[1] "{count} فيديو"
+msgstr[2] "{count} فيديوهات"
+msgstr[3] "{count} فيديوهات"
+msgstr[4] "{count} فيديو"
+msgstr[5] "{count} فيديو"
+
+#, rust-format
+msgid "Poll: {question}, {count} option"
+msgid_plural "Poll: {question}, {count} options"
+msgstr[0] "استطلاع: {question}، {count} اختيارات"
+msgstr[1] "استطلاع: {question}، {count} اختيار"
+msgstr[2] "استطلاع: {question}، {count} اختيارات"
+msgstr[3] "استطلاع: {question}، {count} اختيارات"
+msgstr[4] "استطلاع: {question}، {count} اختيار"
+msgstr[5] "استطلاع: {question}، {count} اختيار"
+
+#, rust-format
+msgid "Unsupported message ({what})"
+msgstr "رسالة غير مدعومة ({what})"
+
+msgid "downloading"
+msgstr "جاري التنزيل"
+
+msgid "download failed"
+msgstr "التنزيل فشل"
+
+msgid "not downloaded"
+msgstr "لسه متنزلتش"
+
+msgid "sending"
+msgstr "جاري الإرسال"
+
+msgid "sent"
+msgstr "اتبعتت"
+
+msgid "delivered"
+msgstr "وصلت"
+
+msgid "read"
+msgstr "اتقرت"
+
+msgid "played"
+msgstr "اتشغلت"
+
+msgid "not sent"
+msgstr "متبعتتش"
+
+msgid "Privacy mode"
+msgstr "وضع الخصوصية"
+
+msgid "Hides names and messages until the pointer is over them. Ctrl+Shift+H."
+msgstr "بيخفي الأسماء والرسائل لحد ما تحط الماوس عليها. Ctrl+Shift+H."
+
+msgid "Quick replies"
+msgstr "الردود الجاهزة"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Reply text"
+msgstr "نص الرد"
+
+msgid "Gemini API key"
+msgstr "مفتاح Gemini API"
+
+msgid "For transcribing voice messages. A recording is sent to Google only when you choose Transcribe."
+msgstr "لتفريغ الرسائل الصوتية. التسجيل بيتبعت لجوجل بس لما تختار تفريغ."
+
+msgid "Add your Gemini API key in Settings first"
+msgstr "ضيف مفتاح Gemini API من الإعدادات الأول"
+
+msgid "Transcribing…"
+msgstr "جاري التفريغ…"
+
+msgid "Transcript"
+msgstr "التفريغ"
+
+msgid "Transcribe"
+msgstr "تفريغ الصوت لنص"
+
+msgid "Remind me in 1 hour"
+msgstr "فكرني بعد ساعة"
+
+msgid "Remind me tomorrow"
+msgstr "فكرني بكرة"
+
+msgid "Reminder set"
+msgstr "اتظبط التذكير"
+
+msgid "Reminder about a message"
+msgstr "تذكير برسالة"
+
+msgid "Glass"
+msgstr "زجاج"
+
+msgid "Blurs what is behind the window, like the iPhone's glass. Restart ZapFast if it stays solid."
+msgstr "بيغبّش اللي ورا النافذة زي زجاج الآيفون. اعمل إعادة تشغيل لو فضلت مصمتة."
+
+msgid "Open side by side"
+msgstr "افتح الاتنين جنب بعض"
+
+msgid "Your reply was not sent"
+msgstr "ردك متبعتش"
+
+msgid "All accounts"
+msgstr "كل الأرقام"
+
+msgid "Waiting for your reply"
+msgstr "مستني ردك"
+
+msgid "All chats"
+msgstr "كل الشاتات"
+
+msgid "Search every account"
+msgstr "دوّر في كل الأرقام"
+
+msgid "No unread chats"
+msgstr "مفيش شاتات مش مقروءة"
+
+msgid "New messages from every account appear here."
+msgstr "الرسايل الجديدة من كل الأرقام بتظهر هنا."
+
+msgid "Nobody is waiting"
+msgstr "محدش مستني"
+
+msgid "Messages you have not answered appear here."
+msgstr "الرسايل اللي مردتش عليها بتظهر هنا."
+
+msgid "No chats found"
+msgstr "ملقيناش شاتات"
+
+msgid "Try another name or word."
+msgstr "جرّب اسم أو كلمة تانية."
+
+msgid "Back to the full window"
+msgstr "رجّع النافذة الكاملة"
+
+msgid "Small window on top"
+msgstr "نافذة صغيرة فوق البرامج"
+
+msgid "Summarize with Gemini…"
+msgstr "لخّص بـ Gemini…"
+
+msgid "Summary"
+msgstr "الملخص"
+
+msgid "Summarize this chat?"
+msgstr "تلخّص الشات ده؟"
+
+msgid "The latest messages and the senders' names are sent to Google Gemini. On a free key Google may use them to improve its models, so leave sensitive chats out."
+msgstr "آخر الرسايل وأسامي اللي بعتوها هتتبعت لـ Google Gemini. على المفتاح المجاني جوجل ممكن تستخدمها في تحسين نماذجها، فبلاش الشاتات الحساسة."
+
+msgid "Send and summarize"
+msgstr "ابعت ولخّص"
+
+msgid "Private note. Only you see it."
+msgstr "ملاحظة خاصة. محدش شايفها غيرك."
+
+msgid "All chats in every account"
+msgstr "كل الشاتات من كل الأرقام"
+
+msgid "Quiet hours"
+msgstr "ساعات الهدوء"
+
+msgid "No notifications from this number between these hours. Calls still ring."
+msgstr "مفيش إشعارات من الرقم ده في الساعات دي. المكالمات بترن عادي."
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "لحد"
+
+msgid "Account colour"
+msgstr "لون الرقم"
+
+msgid "Tells your numbers apart. Press it again to clear."
+msgstr "يفرّق أرقامك عن بعض. دوس عليه تاني علشان تشيله."
+
+msgid "No messages to summarize"
+msgstr "مفيش رسايل تتلخص"
+
+msgid "Summarizing…"
+msgstr "جاري التلخيص…"
+
+msgid "Chat heads"
+msgstr "فقاعات الشات"
+
+msgid "A new message floats as a round picture over other programs. Press it to chat, or drag it onto the cross to remove it."
+msgstr "الرسالة الجديدة بتطلع صورة مدوّرة عايمة فوق البرامج. دوس عليها تتكلم، أو اسحبها على علامة ✕ علشان تشيلها."
+
+msgid "Open as a chat head"
+msgstr "افتحه كفقاعة عايمة"
+
+msgid "MOD"
+msgstr "MOD"
+
+msgid "Undo send"
+msgstr "التراجع عن الإرسال"
+
+msgid "A message waits before it leaves, and Undo takes it back without a trace."
+msgstr "الرسالة بتستنى شوية قبل ما تطلع، و«تراجع» بترجّعها من غير أي أثر."
+
+msgid "Undo time"
+msgstr "مدة التراجع"
+
+msgid "{} s"
+msgstr "{} ث"
+
+msgid "Blur while sharing the screen"
+msgstr "تغبيش وقت مشاركة الشاشة"
+
+msgid "Hides names and messages when a screen share or recording starts. Not every program can be noticed."
+msgstr "بيخبّي الأسامي والرسايل أول ما تبدأ مشاركة أو تسجيل للشاشة. مش كل البرامج بيبان."
+
+msgid "Invisible to screen capture"
+msgstr "مخفي عن تصوير الشاشة"
+
+msgid "ZapFast's windows do not appear in any share, recording or screenshot."
+msgstr "نوافذ ZapFast مش بتظهر في أي مشاركة أو تسجيل أو سكرين شوت."
+
+msgid "Floating voice player"
+msgstr "مشغل فويسات عايم"
+
+msgid "A small player that moves with you, and plays voice messages one after another."
+msgstr "مشغل صغير بيتنقل معاك، وبيشغّل الفويسات ورا بعض."
+
+msgid "Drop files on a chat head"
+msgstr "رمي ملفات على الفقاعة"
+
+msgid "Drag a file from anywhere onto a head, and it waits in that chat ready to send."
+msgstr "اسحب ملف من أي مكان على الفقاعة، هيستناك في الشات جاهز للإرسال."
+
+msgid "Chat heads zoom"
+msgstr "زووم الفقاعات"
+
+msgid "The floating chat grows out of its head."
+msgstr "الشات العايم بيطلع من الفقاعة نفسها."
+
+msgid "Island"
+msgstr "الجزيرة"
+
+msgid "A small glass bar at the top of the screen shows a new message or the voice playing."
+msgstr "شريط زجاج صغير فوق الشاشة بيعرض الرسالة الجديدة أو الفويس الشغال."
+
+msgid "Quick chat switch"
+msgstr "تبديل سريع بين الشاتات"
+
+msgid "Ctrl+Alt+Space from any program, type a name, and press Enter."
+msgstr "Ctrl+Alt+Space من أي برنامج، اكتب اسم ودوس Enter."
+
+msgid "Glass menus"
+msgstr "قوايم زجاج"
+
+msgid "Menus blur and bend what is behind them."
+msgstr "القوايم بتغبّش وتكسر اللي وراها."
+
+msgid "Voice message or attachment"
+msgstr "فويس أو مرفق"
+
+msgid "Sending in {} s"
+msgstr "هيتبعت كمان {} ث"
+
+msgid "Undo"
+msgstr "تراجع"

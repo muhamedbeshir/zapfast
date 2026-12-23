@@ -3,7 +3,9 @@
 use egui::{Align, Frame, Key, Layout, Margin, Rect, Sense, Vec2, pos2, vec2};
 
 use crate::app::App;
-use crate::model::{Action, Chat, ChatActivity, ChatFilter, Contact, Dialog, Message, Page};
+use crate::model::{
+    Action, Chat, ChatActivity, ChatFilter, CombinedKind, Contact, Dialog, Message, Page,
+};
 use crate::theme::{self, Icon, Palette};
 
 use super::conversation;
@@ -14,7 +16,7 @@ use super::widgets;
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     search_keyboard(app, ui);
     let palette = app.palette;
-    let panel = egui::Panel::left("chats")
+    let panel = theme::start_panel(ui.ctx(), "chats")
         .resizable(true)
         .default_size(app.settings.sidebar_width)
         .size_range(260.0..=520.0)
@@ -193,7 +195,7 @@ fn header(app: &mut App, ui: &mut egui::Ui) {
                         }
                         header_title(
                             ui,
-                            crate::i18n::gettext(app.locale, "All accounts").as_ref(),
+                            combined_title(app).as_ref(),
                             theme::bold(20.0),
                             palette.text,
                             buttons_width,
@@ -282,7 +284,15 @@ const HEADER_BOTTOM: f32 = 8.0;
 
 /// Whether the list column shows every account's unread chats.
 fn every_accounts_unread(app: &App) -> bool {
-    app.page != Page::Calls && app.show_all_unread
+    app.page != Page::Calls && app.show_all_unread && app.combined != CombinedKind::Chats
+}
+
+fn combined_title(app: &App) -> std::borrow::Cow<'static, str> {
+    match app.combined {
+        CombinedKind::Unread => crate::i18n::gettext(app.locale, "All accounts"),
+        CombinedKind::Waiting => crate::i18n::gettext(app.locale, "Waiting for your reply"),
+        CombinedKind::Chats => crate::i18n::gettext(app.locale, "All chats"),
+    }
 }
 
 /// The header's title beside our avatar: the tab the list shows.
@@ -371,6 +381,24 @@ fn search_and_filters(app: &mut App, ui: &mut egui::Ui) {
         } else {
             app.calls_search = text;
             super::calls::filter_chips(app, ui);
+        }
+        return;
+    }
+    if app.show_all_unread {
+        let mut text = app.combined_search.clone();
+        let hint = crate::i18n::gettext(app.locale, "Search every account");
+        widgets::search_field(
+            ui,
+            app.locale,
+            &palette,
+            egui::Id::unique("combined-search"),
+            &mut text,
+            hint.as_ref(),
+            width,
+        )
+        .tab_stop(Stop::Search);
+        if text != app.combined_search {
+            app.actions.push(Action::SearchEveryAccount(text));
         }
         return;
     }
@@ -628,7 +656,7 @@ fn macos_header(app: &mut App, ui: &mut egui::Ui) {
                     }
                     header_title(
                         ui,
-                        crate::i18n::gettext(app.locale, "All accounts").as_ref(),
+                        combined_title(app).as_ref(),
                         theme::bold(16.0),
                         palette.text,
                         header_buttons_width(ui, &buttons),
@@ -693,7 +721,7 @@ fn macos_header(app: &mut App, ui: &mut egui::Ui) {
                         header_buttons_width(ui, &buttons),
                     );
                 }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.with_layout(theme::backward(ui.ctx(), Align::Center), |ui| {
                     header_button_row(app, ui, &buttons, true);
                 });
             });
@@ -886,14 +914,24 @@ fn all_unread_list(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     // Written by the app before the views run; only read here.
     if app.all_unread.is_empty() {
-        widgets::empty_state(
-            ui,
-            &palette,
-            Icon::Inbox,
-            crate::i18n::gettext(app.locale, "No unread chats").as_ref(),
-            crate::i18n::gettext(app.locale, "New messages from every account appear here.")
-                .as_ref(),
-        );
+        let (icon, title, hint) = match app.combined {
+            CombinedKind::Unread => (
+                Icon::Inbox,
+                crate::i18n::gettext(app.locale, "No unread chats"),
+                crate::i18n::gettext(app.locale, "New messages from every account appear here."),
+            ),
+            CombinedKind::Waiting => (
+                Icon::Reply,
+                crate::i18n::gettext(app.locale, "Nobody is waiting"),
+                crate::i18n::gettext(app.locale, "Messages you have not answered appear here."),
+            ),
+            CombinedKind::Chats => (
+                Icon::MessageCircle,
+                crate::i18n::gettext(app.locale, "No chats found"),
+                crate::i18n::gettext(app.locale, "Try another name or word."),
+            ),
+        };
+        widgets::empty_state(ui, &palette, icon, title.as_ref(), hint.as_ref());
         return;
     }
     ui.spacing_mut().item_spacing.y = 0.0;
@@ -914,9 +952,10 @@ fn all_unread_list(app: &mut App, ui: &mut egui::Ui) {
         .show_rows(ui, theme::ROW_HEIGHT, rows.len(), |ui, range| {
             for row in &rows[range] {
                 let response = ui
-                    .push_id(("all-unread", row.account.as_str(), &row.chat), |ui| {
-                        all_unread_row(view, ui, row)
-                    })
+                    .push_id(
+                        ("all-unread", row.account.as_str(), &row.chat, &row.message),
+                        |ui| all_unread_row(view, ui, row),
+                    )
                     .inner;
                 ui.ctx().data_mut(|data| {
                     data.insert_temp(
@@ -925,9 +964,15 @@ fn all_unread_list(app: &mut App, ui: &mut egui::Ui) {
                     )
                 });
                 if response.clicked() {
-                    clicked.push(Action::OpenUnreadIn {
-                        account: row.account.clone(),
-                        chat: row.chat.clone(),
+                    let account = row.account.clone();
+                    let chat = row.chat.clone();
+                    clicked.push(match &row.message {
+                        Some(message) => Action::OpenHitIn {
+                            account,
+                            chat,
+                            message: message.clone(),
+                        },
+                        None => Action::OpenUnreadIn { account, chat },
                     });
                 }
             }
@@ -955,11 +1000,12 @@ fn all_unread_row(app: &App, ui: &mut egui::Ui, row: &crate::app::UnreadRow) -> 
         )
     });
     if ui.is_rect_visible(rect) {
-        let RowLine {
+        let line @ RowLine {
             left,
             line_y,
             badge_right,
             preview_color,
+            ..
         } = paint_row_head(
             ui,
             &palette,
@@ -984,7 +1030,7 @@ fn all_unread_row(app: &App, ui: &mut egui::Ui, row: &crate::app::UnreadRow) -> 
         );
         // The account it came to, ringed in the row's own colour, where
         // the chat list puts the disappearing-messages badge.
-        let avatar_rect = row_avatar(rect);
+        let avatar_rect = row_avatar(ui.ctx(), rect);
         let badge = Rect::from_center_size(
             pos2(avatar_rect.right() - 4.0, avatar_rect.bottom() - 4.0),
             Vec2::splat(ACCOUNT_BADGE),
@@ -1012,13 +1058,21 @@ fn all_unread_row(app: &App, ui: &mut egui::Ui, row: &crate::app::UnreadRow) -> 
             ui,
             &row.account_name,
             theme::medium(13.0),
-            palette.accent,
+            row.account_color.unwrap_or(palette.accent),
             ((badge_right - left) * 0.4).max(0.0),
             1,
         );
-        account.paint(ui, pos2(left, line_y), palette.accent);
+        account.paint(
+            ui,
+            pos2(line.x(left, account.size().x), line_y),
+            row.account_color.unwrap_or(palette.accent),
+        );
         let dot = widgets::line(ui, " · ", theme::regular(13.0), palette.dim, 40.0, 1);
-        dot.paint(ui, pos2(left + account.size().x, line_y), palette.dim);
+        dot.paint(
+            ui,
+            pos2(line.x(left + account.size().x, dot.size().x), line_y),
+            palette.dim,
+        );
         let account_width = account.size().x + dot.size().x;
         let preview = widgets::line(
             ui,
@@ -1028,7 +1082,11 @@ fn all_unread_row(app: &App, ui: &mut egui::Ui, row: &crate::app::UnreadRow) -> 
             (badge_right - left - account_width).max(0.0),
             1,
         );
-        preview.paint(ui, pos2(left + account_width, line_y), preview_color);
+        let at = line.x(left + account_width, preview.size().x);
+        preview.paint(ui, pos2(at, line_y), preview_color);
+        if app.veiled() && !response.hovered() {
+            widgets::veil(ui, &palette, rect.shrink2(vec2(8.0, 3.0)));
+        }
     }
     response
         .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -1191,13 +1249,14 @@ fn starred_row(
             &app.settings.reaction_emoji,
             message,
         ))
-        .frame(widgets::menu_frame(palette));
+        .frame(widgets::popup_frame(palette));
     let popup = if force_menu {
         popup.at_position(bubble.left_top() + vec2(12.0, 8.0))
     } else {
         popup.at_pointer_fixed()
     };
     popup.show(|ui| {
+        widgets::menu_glass(ui, palette);
         let chat = app
             .chat(&message.chat)
             .cloned()
@@ -1638,8 +1697,9 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, hit: &Message) {
         if response.hovered() {
             widgets::row_highlight(ui, &palette, rect, palette.surface_hover);
         }
-        let avatar_rect =
-            Rect::from_center_size(pos2(rect.left() + 38.0, rect.center().y), Vec2::splat(48.0));
+        let rtl = theme::rtl(ui.ctx());
+        let mx = |x: f32, width: f32| mirror_x(rtl, rect, x, width);
+        let avatar_rect = row_avatar(ui.ctx(), rect);
         let picture = app.avatar(&hit.chat);
         widgets::paint_avatar(
             ui,
@@ -1658,13 +1718,16 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, hit: &Message) {
         );
         let name_top = rect.top() + 14.0;
         ui.painter().galley(
-            pos2(right - stamp_galley.size().x, name_top + 1.0),
+            pos2(
+                mx(right - stamp_galley.size().x, stamp_galley.size().x),
+                name_top + 1.0,
+            ),
             stamp_galley.clone(),
             palette.dim,
         );
         let name_width = (right - stamp_galley.size().x - 8.0 - left).max(0.0);
         let name = widgets::line(ui, &title, theme::medium(14.5), palette.text, name_width, 1);
-        name.paint(ui, pos2(left, name_top), palette.text);
+        name.paint(ui, pos2(mx(left, name.size().x), name_top), palette.text);
         // Show the sender for group messages.
         let line_y = rect.top() + 38.0;
         let mut x = left;
@@ -1677,7 +1740,7 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, hit: &Message) {
                 (right - x) * 0.5,
                 1,
             );
-            who.paint(ui, pos2(x, line_y), palette.dim);
+            who.paint(ui, pos2(mx(x, who.size().x), line_y), palette.dim);
             x += who.size().x;
         } else if crate::model::ChatKind::from_id(&hit.chat) == crate::model::ChatKind::Group {
             let sender = app.display_name_or(&hit.sender, hit.sender_name.as_deref());
@@ -1690,7 +1753,7 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, hit: &Message) {
                 (right - x) * 0.5,
                 1,
             );
-            who.paint(ui, pos2(x, line_y), palette.dim);
+            who.paint(ui, pos2(mx(x, who.size().x), line_y), palette.dim);
             x += who.size().x;
         }
         let words = widgets::line(
@@ -1701,7 +1764,7 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, hit: &Message) {
             (right - x).max(0.0),
             1,
         );
-        words.paint(ui, pos2(x, line_y), palette.dim);
+        words.paint(ui, pos2(mx(x, words.size().x), line_y), palette.dim);
     }
     let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
     if response.clicked() {
@@ -1884,11 +1947,12 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
     if ui.is_rect_visible(rect) {
         let picture = app.avatar(&chat.id);
         let community = super::communities::chat_badge(app, chat);
-        let RowLine {
+        let line @ RowLine {
             left,
             line_y,
             badge_right,
             preview_color,
+            ..
         } = paint_row_head(
             ui,
             &palette,
@@ -1949,7 +2013,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
                 1,
             );
             let width = label.size().x;
-            label.paint(ui, pos2(x, line_y), palette.accent);
+            label.paint(ui, pos2(line.x(x, width), line_y), palette.accent);
             x += width;
             widgets::line(
                 ui,
@@ -1962,8 +2026,10 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
         } else if let Some(last) = &chat.last {
             let mut prefix = String::new();
             if last.from_me {
-                let tick_rect =
-                    Rect::from_center_size(pos2(x + 8.0, line_y + 8.0), Vec2::splat(16.0));
+                let tick_rect = Rect::from_center_size(
+                    pos2(line.x(x + 8.0, 0.0), line_y + 8.0),
+                    Vec2::splat(16.0),
+                );
                 widgets::ticks(
                     ui,
                     &palette,
@@ -1989,7 +2055,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
                     1,
                 );
                 let width = sender.size().x;
-                sender.paint(ui, pos2(x, line_y), preview_color);
+                sender.paint(ui, pos2(line.x(x, width), line_y), preview_color);
                 x += width;
             }
             // The row runs the message's lines together, as WhatsApp and
@@ -2008,9 +2074,13 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
             // Offer the whole message when the row cut it short or ran its
             // lines together.
             if words.galley.elided || last.full.trim_end() != last.summary {
+                let start = line.x(left, badge_right - left);
                 let area = Rect::from_min_max(
-                    pos2(left, line_y - 4.0),
-                    pos2(badge_right, line_y + words.size().y.max(16.0) + 4.0),
+                    pos2(start, line_y - 4.0),
+                    pos2(
+                        start + badge_right - left,
+                        line_y + words.size().y.max(16.0) + 4.0,
+                    ),
                 );
                 full_preview = Some((area, prefix, last.full_in(app.locale).into_owned()));
             }
@@ -2018,7 +2088,11 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
         } else {
             widgets::line(ui, "", theme::regular(13.0), preview_color, 1.0, 1)
         };
-        preview.paint(ui, pos2(x, line_y), preview_color);
+        preview.paint(ui, pos2(line.x(x, preview.size().x), line_y), preview_color);
+        if app.veiled() && !response.hovered() {
+            widgets::veil(ui, &palette, rect.shrink2(vec2(8.0, 3.0)));
+            full_preview = None;
+        }
     }
     let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
     if let Some((area, prefix, full)) = full_preview {
@@ -2070,10 +2144,28 @@ struct RowHead<'a> {
 
 /// Where a row's preview line goes, once [`paint_row_head`] drew the rest.
 struct RowLine {
+    rtl: bool,
+    row: Rect,
     left: f32,
     line_y: f32,
     badge_right: f32,
     preview_color: egui::Color32,
+}
+
+impl RowLine {
+    /// Where something `width` wide lands whose left edge would be `x` in a
+    /// left-to-right row.
+    fn x(&self, x: f32, width: f32) -> f32 {
+        mirror_x(self.rtl, self.row, x, width)
+    }
+}
+
+fn mirror_x(rtl: bool, row: Rect, x: f32, width: f32) -> f32 {
+    if rtl {
+        row.left() + row.right() - x - width
+    } else {
+        x
+    }
 }
 
 /// Paints a chat row's highlight, avatar, name, time and badges.
@@ -2089,7 +2181,9 @@ fn paint_row_head(
     } else if head.hovered {
         widgets::row_highlight(ui, palette, rect, palette.surface_hover);
     }
-    let avatar_rect = row_avatar(rect);
+    let rtl = theme::rtl(ui.ctx());
+    let mx = |x: f32, width: f32| mirror_x(rtl, rect, x, width);
+    let avatar_rect = row_avatar(ui.ctx(), rect);
     widgets::paint_avatar(ui, palette, avatar_rect, head.title, head.id, head.picture);
     if head.disappearing {
         widgets::paint_disappearing_badge(ui, palette, avatar_rect);
@@ -2114,7 +2208,10 @@ fn paint_row_head(
             .layout_no_wrap(stamp, theme::regular(row_layout::STAMP_SIZE), stamp_color);
     let name_top = rect.top() + row_layout::NAME_TOP;
     ui.painter().galley(
-        pos2(right - stamp_galley.size().x, name_top + 1.0),
+        pos2(
+            mx(right - stamp_galley.size().x, stamp_galley.size().x),
+            name_top + 1.0,
+        ),
         stamp_galley.clone(),
         stamp_color,
     );
@@ -2133,13 +2230,21 @@ fn paint_row_head(
             .size()
             .y;
         // At most half the room, so the chat's own name stays readable.
+        let max_width = (name_right - left) * 0.5;
+        // Mirrored, the badge's right edge depends on its own width.
+        let edge = if rtl {
+            let width = super::communities::card_badge_width(ui, palette, badge, max_width);
+            mx(name_right - width, width) + width
+        } else {
+            name_right
+        };
         let width = super::communities::paint_card_badge(
             ui,
             palette,
             badge,
             color,
-            (name_right - left) * 0.5,
-            name_right,
+            max_width,
+            edge,
             name_top + line_height / 2.0,
         );
         if width > 0.0 {
@@ -2148,7 +2253,7 @@ fn paint_row_head(
     }
     let name_width = (name_right - left).max(0.0);
     let name = widgets::line(ui, head.title, name_font, palette.text, name_width, 1);
-    name.paint(ui, pos2(left, name_top), palette.text);
+    name.paint(ui, pos2(mx(left, name.size().x), name_top), palette.text);
 
     // Leave room for badges beside the latest-message preview.
     let mut badge_right = right;
@@ -2157,7 +2262,7 @@ fn paint_row_head(
         let width = widgets::unread_indicator(
             ui,
             palette,
-            pos2(badge_right - 10.0, line_y + 8.0),
+            pos2(mx(badge_right - 10.0, 0.0), line_y + 8.0),
             head.count,
             head.marked_unread,
             muted,
@@ -2165,20 +2270,25 @@ fn paint_row_head(
         badge_right -= width + 6.0;
     }
     if head.mention {
-        let width = widgets::mention_badge(ui, palette, pos2(badge_right - 10.0, line_y + 8.0));
+        let width =
+            widgets::mention_badge(ui, palette, pos2(mx(badge_right - 10.0, 0.0), line_y + 8.0));
         badge_right -= width + 6.0;
     }
     if muted {
-        let icon_rect =
-            Rect::from_center_size(pos2(badge_right - 8.0, line_y + 8.0), Vec2::splat(15.0));
+        let icon_rect = Rect::from_center_size(
+            pos2(mx(badge_right - 8.0, 0.0), line_y + 8.0),
+            Vec2::splat(15.0),
+        );
         Icon::VolumeX
             .image(palette.dim, 15.0)
             .paint_at(ui, icon_rect);
         badge_right -= 20.0;
     }
     if head.pinned {
-        let icon_rect =
-            Rect::from_center_size(pos2(badge_right - 8.0, line_y + 8.0), Vec2::splat(14.0));
+        let icon_rect = Rect::from_center_size(
+            pos2(mx(badge_right - 8.0, 0.0), line_y + 8.0),
+            Vec2::splat(14.0),
+        );
         Icon::Pin.image(palette.dim, 14.0).paint_at(ui, icon_rect);
         badge_right -= 20.0;
     }
@@ -2188,6 +2298,8 @@ fn paint_row_head(
         palette.dim
     };
     RowLine {
+        rtl,
+        row: rect,
         left,
         line_y,
         badge_right,
@@ -2196,11 +2308,14 @@ fn paint_row_head(
 }
 
 /// A chat row's avatar, centred in the row's height.
-fn row_avatar(rect: Rect) -> Rect {
-    Rect::from_center_size(
-        pos2(rect.left() + row_layout::AVATAR_CENTER, rect.center().y),
-        Vec2::splat(row_layout::AVATAR),
-    )
+fn row_avatar(ctx: &egui::Context, rect: Rect) -> Rect {
+    let x = mirror_x(
+        theme::rtl(ctx),
+        rect,
+        rect.left() + row_layout::AVATAR_CENTER,
+        0.0,
+    );
+    Rect::from_center_size(pos2(x, rect.center().y), Vec2::splat(row_layout::AVATAR))
 }
 
 /// The narrowest the chat list's context menu draws.

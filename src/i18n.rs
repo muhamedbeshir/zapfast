@@ -46,11 +46,13 @@ pub enum Locale {
     Dutch,
     #[serde(rename = "pl")]
     Polish,
+    #[serde(rename = "ar")]
+    Arabic,
 }
 
 impl Locale {
     /// Every locale shown in the language picker, in a stable order.
-    pub const ALL: [Locale; 16] = [
+    pub const ALL: [Locale; 17] = [
         Self::English,
         Self::PortugueseBrazil,
         Self::PortuguesePortugal,
@@ -67,6 +69,7 @@ impl Locale {
         Self::Sundanese,
         Self::Dutch,
         Self::Polish,
+        Self::Arabic,
     ];
 
     /// The language's own name, for the picker.
@@ -88,6 +91,7 @@ impl Locale {
             Self::Sundanese => "Basa Sunda",
             Self::Dutch => "Nederlands",
             Self::Polish => "Polski",
+            Self::Arabic => "العربية",
         }
     }
 
@@ -123,6 +127,7 @@ impl Locale {
             "su" => Self::Sundanese,
             "nl" => Self::Dutch,
             "pl" => Self::Polish,
+            "ar" => Self::Arabic,
             "zh" => match (tag.script.as_deref(), tag.region.as_deref()) {
                 // An explicit script decides on its own: a tag that asks for
                 // Simplified and names a region where Traditional is the
@@ -160,6 +165,7 @@ impl fastframe_i18n::Locale for Locale {
             Self::Sundanese => Some(&su::Translator),
             Self::Dutch => Some(&nl::Translator),
             Self::Polish => Some(&pl::Translator),
+            Self::Arabic => Some(&ar::Translator),
             Self::English => None,
         }
     }

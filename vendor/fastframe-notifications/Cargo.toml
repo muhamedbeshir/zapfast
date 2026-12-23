@@ -1,0 +1,76 @@
+[package]
+name = "fastframe-notifications"
+description = "Native desktop notifications with one interface for GUI apps and background agents"
+# fastframe v0.20.0's crate, copied here to add a reply box to Windows toasts.
+version = "0.20.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+authors = ["Carmine Paolino <carmine@paolino.me>"]
+repository = "https://github.com/crmne/fastframe"
+readme = "README.md"
+keywords = ["notification", "notifications", "desktop", "toast", "egui"]
+categories = ["gui", "os"]
+
+[dependencies]
+log = { version = "0.4", features = ["std"] }
+# Already used by the consumers: one background runtime handles delivery and
+# clicks without blocking the UI or starting a thread for every notification.
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+# Already in the workspace through fastframe-emoji, and in the apps' trees:
+# decodes the app's logo and writes Windows' opaque tile of it, so the icon
+# keeps its colours (see src/logo.rs).
+png = "0.18"
+
+# The per-user cache folder the logo file is written to, as fastframe-dirs
+# computes the apps' folders.
+[target.'cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))'.dependencies]
+directories = "6"
+
+[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
+# The apps already use zbus. One shared connection owns IDs and subscriptions;
+# futures-lite reads the signal stream without another runtime.
+futures-lite = "2"
+fastframe-desktop = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+zbus = { version = "5.19", default-features = false, features = ["blocking-api", "tokio"] }
+
+# macOS bindings already used by ZapFast and Solco, with cancellation-safe
+# response registration instead of the upstream consuming response future.
+[target.'cfg(target_os = "macos")'.dependencies]
+mac-usernotifications = { version = "0.3.1", default-features = false }
+block2 = { version = "0.6", default-features = false, features = ["std"] }
+objc2 = { version = "0.6", default-features = false, features = ["std"] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std", "NSArray", "NSBundle", "NSDictionary", "NSEnumerator", "NSError",
+  "NSObject", "NSSet", "NSString", "NSUUID",
+] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = [
+  "std", "block2", "UNNotification", "UNNotificationAction", "UNNotificationCategory",
+  "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse",
+  "UNNotificationSettings", "UNNotificationSound", "UNNotificationTrigger",
+  "UNUserNotificationCenter",
+] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# Bindings already used by fastframe-now-playing. Direct access also lets
+# the shared service withdraw toasts and release activation handlers.
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "Foundation_Collections", "UI_Notifications"] }
+windows-sys = { version = "0.61", features = ["Win32_System_Registry"] }
+# Already used by fastframe-update: stable, bounded native tags and file URIs.
+sha2 = "0.11"
+url = "2"
+
+# Native Objective-C callbacks and Win32 registry calls need narrowly scoped unsafe.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+print_stdout = "warn"
+print_stderr = "warn"

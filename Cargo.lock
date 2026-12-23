@@ -2387,7 +2387,6 @@ dependencies = [
 [[package]]
 name = "fastframe-notifications"
 version = "0.20.0"
-source = "git+https://github.com/crmne/fastframe?tag=v0.20.0#f142683166d072838277c8502e83786d492c00b2"
 dependencies = [
  "block2 0.6.2",
  "directories",

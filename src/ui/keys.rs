@@ -95,6 +95,13 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
                 } if messages_modifier_alone(*modifiers)
             )
         });
+        if input.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::H) {
+            app.settings.privacy_mode = !app.settings.privacy_mode;
+            actions.push(Action::SettingsChanged);
+        }
+        if input.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::M) {
+            actions.push(Action::ToggleMiniWindow);
+        }
         let mut key = |modifiers: Modifiers, key: Key, action: Action| {
             if input.consume_key(modifiers, key) {
                 actions.push(action);
@@ -2715,6 +2722,8 @@ mod tests {
             muted: false,
             mention: false,
             open,
+            message: None,
+            account_color: None,
         };
         let opens = |action: Option<Action>, account: &str, chat: &str| {
             matches!(action, Some(Action::OpenUnreadIn { account: a, chat: c })

@@ -46,6 +46,49 @@ pub fn shape(rect: egui::Rect, fade: f32) -> egui::Shape {
     })
 }
 
+/// How far beyond its rectangle a liquid pane reads and draws: its rim bends
+/// in what lies just outside it, and its shadow falls there.
+const PAD: f32 = 24.0;
+/// Target sets kept for panes of different sizes before the oldest goes.
+const PANES: usize = 16;
+
+/// A pane of liquid glass over `rect`: what egui has drawn beneath it is
+/// lightly frosted, bent at the rounded rim as by a thick lens, split a
+/// little into its colours there, tinted with `tint`, edged with a specular
+/// highlight and lifted by a soft shadow of strength `shadow`. It cannot see
+/// past the window: only what ZapFast itself drew shows through.
+pub fn liquid(rect: egui::Rect, radius: f32, tint: egui::Color32, shadow: f32) -> egui::Shape {
+    egui::Shape::Callback(egui::PaintCallback {
+        rect: rect.expand(PAD),
+        callback: Arc::new(egui_glow::CallbackFn::new(move |info, painter| {
+            let gl = painter.gl();
+            let mut glass = GLASS.lock().unwrap_or_else(|p| p.into_inner());
+            if is_stale(glass.as_ref().map(|(made_for, _)| made_for), gl) {
+                // SAFETY: called on the painting thread with its context current.
+                *glass = Some((Arc::clone(gl), unsafe { Glass::new(gl) }));
+            }
+            if let Some((_, Some(glass))) = glass.as_mut() {
+                let pane = Pane {
+                    rect,
+                    radius,
+                    tint,
+                    shadow,
+                };
+                // SAFETY: as above.
+                unsafe { glass.lens(gl, &info, &pane) };
+            }
+        })),
+    })
+}
+
+/// One pane of liquid glass, in points.
+struct Pane {
+    rect: egui::Rect,
+    radius: f32,
+    tint: egui::Color32,
+    shadow: f32,
+}
+
 /// Whether objects made for `made_for` cannot be used with `context`. The
 /// `Arc` is compared, not its address: holding it keeps a closed window's
 /// context from being replaced at the same address, which reused its dead
@@ -65,6 +108,8 @@ struct Glass {
     vao: glow::VertexArray,
     sharp: Target,
     small: [Target; 2],
+    liquid: glow::Program,
+    panes: Vec<((i32, i32), [Target; 3])>,
 }
 
 struct Target {
@@ -114,6 +159,74 @@ void main() {
 }
 ";
 
+/// Positions are in the captured region's pixels, y up. The output replaces
+/// what was there, premultiplied, so outside the pane it is the sharp copy
+/// under the shadow.
+const LIQUID: &str = r"
+uniform sampler2D u_sharp;
+uniform sampler2D u_blur;
+uniform vec2 u_size;
+uniform vec4 u_rect;
+uniform float u_radius;
+uniform float u_scale;
+uniform float u_shadow;
+uniform vec4 u_tint;
+in vec2 v_uv;
+out vec4 o_color;
+
+float outline(vec2 p) {
+    vec2 q = abs(p) - u_rect.zw + u_radius;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - u_radius;
+}
+
+void main() {
+    vec2 px = v_uv * u_size;
+    vec2 p = px - u_rect.xy;
+    float d = outline(p);
+    vec4 under = texture(u_sharp, v_uv);
+    float fall = 1.0 - smoothstep(-4.0 * u_scale, 16.0 * u_scale, outline(p + vec2(0.0, 4.0 * u_scale)));
+    float shade = u_shadow * fall;
+    vec4 outside = vec4(under.rgb * (1.0 - shade), under.a + (1.0 - under.a) * shade);
+    float cover = clamp(0.5 - d, 0.0, 1.0);
+    if (cover <= 0.0) {
+        o_color = outside;
+        return;
+    }
+    vec2 e = vec2(1.0, 0.0);
+    vec2 n = vec2(outline(p + e.xy) - outline(p - e.xy), outline(p + e.yx) - outline(p - e.yx));
+    n = length(n) > 0.0001 ? normalize(n) : vec2(0.0, 1.0);
+    float bevel = min(min(u_rect.z, u_rect.w), 20.0 * u_scale);
+    float edge = clamp(1.0 + d / bevel, 0.0, 1.0);
+    // The slope of a rounded bevel: flat in the middle, steep at the rim.
+    float bend = 1.0 - sqrt(max(1.0 - edge * edge, 0.0));
+    vec2 shift = n * bend * bevel * 1.15 - p * 0.04;
+    // Sharper at the rim, where the bending should be seen.
+    float frost = mix(0.85, 0.3, bend);
+    vec3 glass = vec3(0.0);
+    float alpha = 0.0;
+    for (int i = 0; i < 3; i++) {
+        vec2 uv = (px + shift * (1.0 + float(i - 1) * 0.14)) / u_size;
+        vec4 seen = mix(texture(u_sharp, uv), texture(u_blur, uv), frost);
+        glass[i] = seen[i];
+        alpha += seen.a / 3.0;
+    }
+    float luma = dot(glass, vec3(0.2126, 0.7152, 0.0722));
+    glass = clamp(mix(vec3(luma), glass, 1.5), 0.0, 1.0);
+    glass = u_tint.rgb + glass * (1.0 - u_tint.a);
+    alpha = u_tint.a + alpha * (1.0 - u_tint.a);
+    // Light from the top left catches the rim there and, through the glass,
+    // at the bottom right.
+    float rim = 1.0 - smoothstep(0.0, 1.6 * u_scale, -d);
+    float facing = abs(dot(n, normalize(vec2(-0.45, 0.9))));
+    float shine = rim * (0.12 + 0.6 * facing * facing * facing) + bend * 0.07;
+    // A faint sheen over the upper half.
+    shine += 0.035 * smoothstep(-u_rect.w, u_rect.w, p.y);
+    glass += shine * (1.0 - glass);
+    alpha += shine * (1.0 - alpha);
+    o_color = mix(outside, vec4(glass, alpha), cover);
+}
+";
+
 impl Glass {
     /// The programs and an empty vertex array, or nothing where the context
     /// cannot run them; the header then goes without the blur.
@@ -127,14 +240,139 @@ impl Glass {
         unsafe {
             let blur = program(gl, header, BLUR)?;
             let compose = program(gl, header, COMPOSE)?;
+            let liquid = program(gl, header, LIQUID)?;
             let vao = gl.create_vertex_array().ok()?;
             Some(Self {
+                liquid,
+                panes: Vec::new(),
                 blur,
                 compose,
                 vao,
                 sharp: Target::new(gl)?,
                 small: [Target::new(gl)?, Target::new(gl)?],
             })
+        }
+    }
+
+    /// Draws `pane` over the bound framebuffer.
+    unsafe fn lens(&mut self, gl: &glow::Context, info: &egui::PaintCallbackInfo, pane: &Pane) {
+        let scale = info.pixels_per_point;
+        let [screen_w, screen_h] = info.screen_size_px.map(|side| side as i32);
+        // The pane in pixels, y up, and the region around it, kept on screen.
+        let left = pane.rect.left() * scale;
+        let right = pane.rect.right() * scale;
+        let bottom = screen_h as f32 - pane.rect.bottom() * scale;
+        let top = screen_h as f32 - pane.rect.top() * scale;
+        let pad = PAD * scale;
+        let x = ((left - pad).floor() as i32).max(0);
+        let y = ((bottom - pad).floor() as i32).max(0);
+        let w = ((right + pad).ceil() as i32).min(screen_w) - x;
+        let h = ((top + pad).ceil() as i32).min(screen_h) - y;
+        let clip = info.clip_rect_in_pixels();
+        if w <= 0 || h <= 0 || clip.width_px <= 0 || clip.height_px <= 0 {
+            return;
+        }
+        let small = ((w / DOWNSCALE).max(1), (h / DOWNSCALE).max(1));
+        unsafe {
+            // Asked first: sizing a new target binds its own framebuffer.
+            let screen = gl.get_parameter_framebuffer(glow::DRAW_FRAMEBUFFER_BINDING);
+            let found = self.panes.iter().position(|(size, _)| *size == (w, h));
+            let index = match found {
+                Some(index) => index,
+                None => {
+                    if self.panes.len() >= PANES {
+                        let (_, old) = self.panes.remove(0);
+                        for target in old {
+                            target.delete(gl);
+                        }
+                    }
+                    let (Some(mut sharp), Some(mut one), Some(mut two)) =
+                        (Target::new(gl), Target::new(gl), Target::new(gl))
+                    else {
+                        return;
+                    };
+                    sharp.resize(gl, (w, h));
+                    one.resize(gl, small);
+                    two.resize(gl, small);
+                    self.panes.push(((w, h), [sharp, one, two]));
+                    self.panes.len() - 1
+                }
+            };
+            let [sharp, one, two] = &self.panes[index].1;
+            gl.disable(glow::SCISSOR_TEST);
+            gl.disable(glow::BLEND);
+            gl.bind_framebuffer(glow::READ_FRAMEBUFFER, screen);
+            for (target, filter) in [(sharp, glow::NEAREST), (one, glow::LINEAR)] {
+                gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, Some(target.framebuffer));
+                gl.blit_framebuffer(
+                    x,
+                    y,
+                    x + w,
+                    y + h,
+                    0,
+                    0,
+                    target.size.0,
+                    target.size.1,
+                    glow::COLOR_BUFFER_BIT,
+                    filter,
+                );
+            }
+            gl.bind_vertex_array(Some(self.vao));
+            gl.use_program(Some(self.blur));
+            gl.active_texture(glow::TEXTURE0);
+            gl.uniform_1_i32(gl.get_uniform_location(self.blur, "u_texture").as_ref(), 0);
+            let step = gl.get_uniform_location(self.blur, "u_step");
+            gl.viewport(0, 0, small.0, small.1);
+            for _ in 0..PASSES {
+                for (from, to, direction) in [(one, two, (1.0, 0.0)), (two, one, (0.0, 1.0))] {
+                    gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, Some(to.framebuffer));
+                    gl.bind_texture(glow::TEXTURE_2D, Some(from.texture));
+                    gl.uniform_2_f32(
+                        step.as_ref(),
+                        direction.0 / small.0 as f32,
+                        direction.1 / small.1 as f32,
+                    );
+                    gl.draw_arrays(glow::TRIANGLES, 0, 3);
+                }
+            }
+            gl.bind_framebuffer(glow::FRAMEBUFFER, screen);
+            gl.viewport(x, y, w, h);
+            gl.enable(glow::SCISSOR_TEST);
+            gl.scissor(
+                clip.left_px,
+                clip.from_bottom_px,
+                clip.width_px,
+                clip.height_px,
+            );
+            gl.use_program(Some(self.liquid));
+            gl.active_texture(glow::TEXTURE0);
+            gl.bind_texture(glow::TEXTURE_2D, Some(sharp.texture));
+            gl.active_texture(glow::TEXTURE1);
+            gl.bind_texture(glow::TEXTURE_2D, Some(one.texture));
+            let uniform = |name| gl.get_uniform_location(self.liquid, name);
+            gl.uniform_1_i32(uniform("u_sharp").as_ref(), 0);
+            gl.uniform_1_i32(uniform("u_blur").as_ref(), 1);
+            gl.uniform_2_f32(uniform("u_size").as_ref(), w as f32, h as f32);
+            let half = ((right - left) / 2.0, (top - bottom) / 2.0);
+            gl.uniform_4_f32(
+                uniform("u_rect").as_ref(),
+                left + half.0 - x as f32,
+                bottom + half.1 - y as f32,
+                half.0,
+                half.1,
+            );
+            gl.uniform_1_f32(
+                uniform("u_radius").as_ref(),
+                (pane.radius * scale).min(half.0.min(half.1)),
+            );
+            gl.uniform_1_f32(uniform("u_scale").as_ref(), scale);
+            gl.uniform_1_f32(uniform("u_shadow").as_ref(), pane.shadow);
+            let [r, g, b, a] = pane.tint.to_array().map(|part| f32::from(part) / 255.0);
+            gl.uniform_4_f32(uniform("u_tint").as_ref(), r, g, b, a);
+            gl.draw_arrays(glow::TRIANGLES, 0, 3);
+            gl.bind_texture(glow::TEXTURE_2D, None);
+            gl.active_texture(glow::TEXTURE0);
+            gl.bind_texture(glow::TEXTURE_2D, None);
         }
     }
 
@@ -244,6 +482,14 @@ impl Target {
                 framebuffer,
                 size: (0, 0),
             })
+        }
+    }
+
+    /// Frees the texture and its framebuffer.
+    unsafe fn delete(self, gl: &glow::Context) {
+        unsafe {
+            gl.delete_framebuffer(self.framebuffer);
+            gl.delete_texture(self.texture);
         }
     }
 

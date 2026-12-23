@@ -2740,6 +2740,12 @@ pub enum Dialog {
     UnlockLockedChats,
     ConfirmLockChat(ChatId),
     BlockedContacts,
+    /// The words of a voice message.
+    Transcript(String),
+    /// Says what a summary sends to Google, before anything is sent.
+    ConfirmSummary(ChatId),
+    /// Gemini's summary of a chat.
+    Summary(String),
     ConfirmBlock {
         chat: ChatId,
         blocked: bool,
@@ -3555,6 +3561,27 @@ pub enum Action {
     ToggleStarred,
     /// Shows or leaves the unread chats of every account, in the left panel.
     ShowAllUnread(bool),
+    /// Shows one of the other lists that span every account.
+    ShowCombined(CombinedKind),
+    /// Shrinks the window to a small one that stays over other programs, or
+    /// puts it back.
+    ToggleMiniWindow,
+    /// Gives a chat a floating head over other programs.
+    FloatChatHead(ChatId),
+    /// Take the newest held message back before it leaves.
+    UndoSend,
+    /// Skip to the next unheard voice message.
+    NextVoice,
+    /// Sends the open chat's latest messages to Gemini for a summary.
+    Summarize(ChatId),
+    /// Searches every account's chats and messages.
+    SearchEveryAccount(String),
+    /// Opens a message found by that search, in its own account.
+    OpenHitIn {
+        account: AccountId,
+        chat: ChatId,
+        message: String,
+    },
     /// Opens a chat listed among every account's unread ones, in its own
     /// account.
     OpenUnreadIn {
@@ -3654,6 +3681,19 @@ pub enum Action {
     SetCustomTheme(String),
     SetWallpaperColor(crate::settings::WallpaperColor),
     SetWallpaperDoodles(bool),
+    /// Puts a saved reply in the composer without sending it.
+    InsertQuickReply(String),
+    /// Sends a downloaded voice message to Gemini for its words.
+    Transcribe {
+        path: std::path::PathBuf,
+        mime: String,
+    },
+    /// Notifies about a message `seconds` from now.
+    RemindMessage {
+        chat: ChatId,
+        message: String,
+        seconds: i64,
+    },
     /// Asks for an image to use as the chat wallpaper.
     PickWallpaperImage,
     /// Goes back to the wallpaper colour and deletes the copied image.
@@ -5020,4 +5060,16 @@ mod tests {
         assert!(listed.links_truncated, "600 addresses do not fit");
         assert!(!listed.media_truncated && !listed.docs_truncated);
     }
+}
+
+/// What the list spanning every account holds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CombinedKind {
+    /// Unread chats.
+    #[default]
+    Unread,
+    /// People whose last message has no reply yet.
+    Waiting,
+    /// Every chat, with a search over all of them.
+    Chats,
 }

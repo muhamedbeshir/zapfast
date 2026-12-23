@@ -133,6 +133,62 @@ fn entries(app: &mut App) -> Vec<Entry> {
         .collect()
 }
 
+/// The height of the strip of account tabs.
+const TABS_HEIGHT: f32 = 40.0;
+
+/// One tab for each number along the top of the window, and the button that
+/// opens a second window beside this one. Shown once there are two numbers.
+pub fn tabs(app: &mut App, ui: &mut egui::Ui) {
+    // The chat floating under a head is that chat alone.
+    if !app.has_several_accounts() || app.in_head_popup() {
+        return;
+    }
+    let palette = app.palette;
+    let entries = entries(app);
+    egui::Panel::top("account-tabs")
+        .exact_size(TABS_HEIGHT)
+        .show_separator_line(false)
+        .frame(
+            egui::Frame::new()
+                .fill(palette.panel)
+                .inner_margin(egui::Margin::symmetric(8, 6)),
+        )
+        .show(ui, |ui| {
+            let flow = crate::theme::forward(ui.ctx(), egui::Align::Center);
+            ui.with_layout(flow, |ui| {
+                for entry in &entries {
+                    let label = if entry.unread > 0 {
+                        format!("{}  ({})", entry.name, entry.unread)
+                    } else {
+                        entry.name.clone()
+                    };
+                    if crate::theme::soft_button(ui, &palette, None, &label, entry.current)
+                        .clicked()
+                        && !entry.current
+                    {
+                        app.actions.push(Action::SwitchAccount(entry.id.clone()));
+                    }
+                }
+                if !crate::side_by_side::is_secondary() {
+                    let split = gettext(app.locale, "Open side by side").into_owned();
+                    let end = crate::theme::backward(ui.ctx(), egui::Align::Center);
+                    ui.with_layout(end, |ui| {
+                        if crate::theme::soft_button(ui, &palette, None, &split, false).clicked() {
+                            open_side_by_side(app);
+                        }
+                    });
+                }
+            });
+        });
+}
+
+fn open_side_by_side(app: &mut App) {
+    match crate::side_by_side::open() {
+        Ok(()) => app.pending_snap = Some(false),
+        Err(error) => app.toast_error(error.to_string()),
+    }
+}
+
 fn menu(app: &mut App, button: &egui::Response) {
     let palette = app.palette;
     let popup_id = button.id.with("popup");
@@ -144,11 +200,12 @@ fn menu(app: &mut App, button: &egui::Response) {
     egui::Popup::menu(button)
         .id(popup_id)
         .width(MENU_WIDTH)
-        .frame(widgets::menu_frame(&palette))
+        .frame(widgets::popup_frame(&palette))
         // Rows and items close the menu themselves; the bell leaves it open,
         // so it shows what changed.
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show(|ui| {
+            widgets::menu_glass(ui, &palette);
             for entry in &entries {
                 match account_row(app, ui, entry) {
                     Some(RowClick::Bell) => app.actions.push(Action::SetAccountNotifications(
@@ -172,6 +229,16 @@ fn menu(app: &mut App, button: &egui::Response) {
                 &gettext(app.locale, "Add account"),
             ) {
                 app.actions.push(Action::AddAccount);
+            }
+            if !crate::side_by_side::is_secondary()
+                && widgets::menu_item(
+                    ui,
+                    &palette,
+                    Some(Icon::Plus),
+                    &gettext(app.locale, "Open side by side"),
+                )
+            {
+                open_side_by_side(app);
             }
         });
 }

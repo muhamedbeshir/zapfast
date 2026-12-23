@@ -229,7 +229,7 @@ fastframe-dock = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
 # SMAppService with the bundled agent, the Windows Run key.
 fastframe-autostart = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
 # One native notification API for delivery, permissions, clicks and withdrawal.
-fastframe-notifications = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-notifications = { path = "vendor/fastframe-notifications" }
 # Sleep and wake as the system reports them, so the link reconnects after a
 # wake (Linux and Windows).
 fastframe-power = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
@@ -350,7 +350,7 @@ nokhwa = { version = "0.10.11", default-features = false, features = ["input-avf
 [target.'cfg(windows)'.dependencies]
 windows-native-keyring-store = { version = "1.1", default-features = false }
 # Locale and keyboard layout calls, and the taskbar's light or dark style.
-windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Globalization", "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse"] }
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 # Accesses the native window handle for the Messages theme's Mica backdrop.
 raw-window-handle = "0.6"
 # The camera for video calls, through Media Foundation.

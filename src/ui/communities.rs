@@ -138,6 +138,23 @@ pub fn paint_card_badge(
     width
 }
 
+/// How wide [`paint_card_badge`] draws `name`, or 0 where it draws none.
+pub fn card_badge_width(ui: &egui::Ui, palette: &Palette, name: &str, max_width: f32) -> f32 {
+    let max_text_width = max_width - 14.0;
+    if name.is_empty() || max_text_width < 24.0 {
+        return 0.0;
+    }
+    let text = widgets::line(
+        ui,
+        name,
+        theme::medium(10.5),
+        palette.text,
+        max_text_width,
+        1,
+    );
+    text.size().x + 14.0
+}
+
 /// Left-pane list of all participating communities and their key groups.
 pub fn list(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;

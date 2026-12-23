@@ -1,0 +1,207 @@
+name: Sync with the original
+
+# Once a day: merge the newest release of crmne/zapfast into this copy, test
+# and build the result, and only then move main and publish a release, which
+# is what installed copies update from. If anything conflicts or fails, main
+# and the published release stay as they are and GitHub emails the failure.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstream
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  merge:
+    if: ${{ !startsWith(github.repository, 'crmne/') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      needed: ${{ steps.release.outputs.needed }}
+      sha: ${{ steps.release.outputs.sha }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge the newest release
+        run: |
+          status=0
+          .github/scripts/merge-upstream.sh || status=$?
+          case "$status" in
+            0)
+              version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+              git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "Merge ZapFast $version from the original project"
+              ;;
+            3) ;;
+            *)
+              echo "::error::The new release conflicts with this copy's changes and needs merging by hand."
+              exit 1
+              ;;
+          esac
+      # A version already published needs nothing more.
+      - name: Decide whether to release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            git push --force origin HEAD:refs/heads/upstream-sync
+          fi
+
+  test:
+    needs: merge
+    if: needs.merge.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.merge.outputs.sha }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libgl1-mesa-dev libasound2-dev \
+            libpipewire-0.3-dev clang libclang-dev cmake pkg-config
+      - run: cargo test --locked --all-targets
+
+  build:
+    name: build (${{ matrix.target }})
+    needs: merge
+    if: needs.merge.outputs.needed == 'true'
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            container: debian:12
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    env:
+      VERSION: ${{ needs.merge.outputs.version }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      # As release.yml: Debian 12 for the oldest glibc the program supports.
+      - name: GUI build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git build-essential pkg-config \
+            libxkbcommon-dev libwayland-dev libgl1-mesa-dev libasound2-dev \
+            libpipewire-0.3-dev clang libclang-dev cmake perl
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.merge.outputs.sha }}
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - shell: bash
+        run: rustup target add "$TARGET"
+      - shell: bash
+        env:
+          # No Visual C++ runtime to install first, as in release.yml.
+          RUSTFLAGS: ${{ runner.os == 'Windows' && '-C target-feature=+crt-static' || '' }}
+        run: cargo build --locked --release --target "$TARGET"
+      - name: Check Windows runtime dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/windows/check-runtime.ps1 -Binary "target/$env:TARGET/release/zapfast.exe"
+      - name: Package
+        shell: bash
+        run: |
+          name="zapfast-v$VERSION-$TARGET"
+          mkdir -p "dist/$name"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "target/$TARGET/release/zapfast.exe" "dist/$name/"
+          else
+            cp "target/$TARGET/release/zapfast" "dist/$name/"
+            cp --parents packaging/applications/zapfast.desktop packaging/icons/zapfast.svg \
+              contrib/omarchy/zapfast.json.tpl contrib/omarchy/zapfast-theme "dist/$name/"
+          fi
+          cp README.md LICENSE THIRD-PARTY-NOTICES.md packaging/zapfast-portable.txt "dist/$name/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a "$name.zip" "$name"
+          else
+            tar czf "$name.tar.gz" "$name"
+          fi
+      # The installer, as release.yml builds it, unsigned.
+      - uses: ruby/setup-ruby@7f797815d8adceb1c412e7abefdd1ab4abc47a5f # v1.335.0
+        if: runner.os == 'Windows'
+        with:
+          ruby-version: '4.0'
+      - name: Windows Installer package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          gem install native-packages --version 0.17.0 --no-document
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.Util.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:Path += ";$env:USERPROFILE\.dotnet\tools"
+          $payload = "dist\windows-input-$env:TARGET"
+          New-Item -ItemType Directory -Force $payload | Out-Null
+          Copy-Item "target\$env:TARGET\release\zapfast.exe", README.md, LICENSE, THIRD-PARTY-NOTICES.md, `
+            packaging\windows\zapfast-installer.txt $payload
+          native-packages build --version $env:VERSION --target windows-amd64 `
+            --defer-recipes --output "$env:RUNNER_TEMP\windows-packages"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item "$env:RUNNER_TEMP\windows-packages\packages\windows-amd64\msi\*.msi" dist\
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.msi
+          if-no-files-found: error
+
+  publish:
+    needs: [merge, test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.merge.outputs.version }}
+      SHA: ${{ needs.merge.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.merge.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+          merge-multiple: true
+      # Not forced: if main moved meanwhile, this stops and the next run
+      # starts from the new main.
+      - name: Move main to the tested commit
+        run: git push origin "$SHA:refs/heads/main"
+      - name: Publish the release
+        run: |
+          cd dist
+          sha256sum -- * > checksums.txt
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest \
+            --title "ZapFast $VERSION" \
+            --notes "ZapFast $VERSION in Arabic and English, merged with [the original release](https://github.com/crmne/zapfast/releases/tag/v$VERSION)." \
+            ./*

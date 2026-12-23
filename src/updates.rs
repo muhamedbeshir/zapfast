@@ -1,9 +1,9 @@
 //! Self-update from GitHub releases, through fastframe-update.
 //!
 //! The crate checks for a newer release, refuses package-managed copies,
-//! downloads and verifies the update against the publisher signature, and
+//! downloads the update and verifies it against the release's checksums, and
 //! hands it to a helper that installs it and rolls back if it does not start.
-//! ZapFast keeps its names, its key, its proxy and its interface.
+//! ZapFast keeps its names, its proxy and its interface.
 
 pub use fastframe_update::{
     CHECK_INTERVAL, DownloadState, Installation, Kind, Prepared, Release, Source, Unsupported,
@@ -22,12 +22,14 @@ pub const CONFIG: UpdateConfig = UpdateConfig {
         executable_names: &[],
         legacy_bundle_names: &["FastsApp.app"],
     },
-    publisher_key: Some(include_str!("../assets/update-public-key.hex")),
-    // The next release key, backed up outside GitHub. Releases stay signed
-    // with the current key until installs trust this one too.
-    additional_publisher_keys: &[include_str!("../assets/update-public-key-next.hex")],
+    // This copy's releases are built by its own sync-upstream workflow, which
+    // holds no signing key: downloads are checked against the release's
+    // checksums.txt as GitHub serves it. The original's key would refuse them.
+    publisher_key: None,
+    additional_publisher_keys: &[],
     ..UpdateConfig::new(
-        "crmne/zapfast",
+        // Not crmne/zapfast: its releases would replace this copy.
+        "muhamedbeshir/zapfast",
         "ZapFast",
         "zapfast",
         env!("CARGO_PKG_VERSION"),

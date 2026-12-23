@@ -346,11 +346,15 @@ opens the other.
 With **Check for updates** on, ZapFast asks GitHub once a day for a newer
 release. **Update** in the banner downloads and verifies it, and **Restart to
 update** installs it when convenient. Downloads are checked against the
-release's SHA-256 checksums, whose manifest must carry a valid Ed25519
-publisher signature; a missing or invalid signature stops the update. The
-updater keeps a backup and restores it if the new version cannot start.
-Release builds also carry GitHub provenance attestations
-(`gh attestation verify FILE -R crmne/zapfast`).
+release's SHA-256 checksums, as GitHub serves them. The updater keeps a
+backup and restores it if the new version cannot start.
+
+This copy updates from its own releases, not the original project's. A
+workflow (`.github/workflows/sync-upstream.yml`) looks for a new original
+release once a day, merges it with this copy's changes, tests and builds it,
+and publishes the result for Linux and Windows on x64. If the two conflict or
+a test fails, nothing is published until someone merges it by hand with
+`.github/scripts/merge-upstream.sh`.
 
 The in-app updater handles portable downloads (keep `zapfast-portable.txt`
 beside the executable), the Windows installer, and the macOS app in

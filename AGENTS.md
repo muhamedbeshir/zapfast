@@ -542,7 +542,7 @@ protocol. These notes are for coding agents and new contributors.
   invite message, so people WhatsApp refuses are named and pointed to the link.
 - Mentioning everyone uses the visible body token `@all` and bit 1 of
   `ContextInfo.non_jid_mentions` (`src/mentions.rs`). Localized words
-  (`@todos` in Portuguese, and the one-word alias of each other language)
+  (`@الجميع` in Arabic)
   are composer triggers only; `encode_composer_mentions` rewrites them to
   `@all` when `Chat::can_mention_everyone` allows it: the sender can post,
   the member list is known, and the group has at most 32 people or the

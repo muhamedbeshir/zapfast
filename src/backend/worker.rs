@@ -19555,9 +19555,9 @@ mod tests {
         let (mut worker, _events, _, _) = receipt_tests::worker();
         assert_eq!(worker.locale, crate::i18n::Locale::default());
         worker
-            .handle_command(Command::SetLocale(crate::i18n::Locale::Dutch))
+            .handle_command(Command::SetLocale(crate::i18n::Locale::Arabic))
             .await;
-        assert_eq!(worker.locale, crate::i18n::Locale::Dutch);
+        assert_eq!(worker.locale, crate::i18n::Locale::Arabic);
     }
 
     /// A toast is said in the language the worker keeps, which is the
@@ -19566,7 +19566,7 @@ mod tests {
     #[tokio::test]
     async fn a_toast_is_said_in_the_workers_language() {
         let (mut worker, events, _, _) = receipt_tests::worker();
-        worker.locale = crate::i18n::Locale::Dutch;
+        worker.locale = crate::i18n::Locale::Arabic;
         worker
             .handle_command(Command::PairWithPhone("+12025550123".to_owned()))
             .await;
@@ -19579,7 +19579,7 @@ mod tests {
         assert_eq!(
             said,
             [
-                crate::i18n::gettext(crate::i18n::Locale::Dutch, "Not connected to WhatsApp yet")
+                crate::i18n::gettext(crate::i18n::Locale::Arabic, "Not connected to WhatsApp yet")
                     .into_owned()
             ]
         );
@@ -19607,7 +19607,7 @@ mod tests {
                 "{arm} does not say the failure in the worker's language: {said}"
             );
         }
-        let locale = crate::i18n::Locale::Dutch;
+        let locale = crate::i18n::Locale::Arabic;
         let written = "This picture could not be read: not an image";
         assert_eq!(
             sticker_failure(locale, written),
@@ -19786,7 +19786,7 @@ mod tests {
     /// names it in the worker's language.
     #[test]
     fn an_invite_links_failure_names_its_kind_in_the_workers_language() {
-        let locale = crate::i18n::Locale::Dutch;
+        let locale = crate::i18n::Locale::Arabic;
         let cases = [
             (
                 "code=401, text='not-authorized'",
@@ -19820,7 +19820,7 @@ mod tests {
     #[tokio::test]
     async fn a_poll_refused_before_it_is_sent_says_why_in_the_workers_language() {
         let (mut worker, events, _, _) = receipt_tests::worker();
-        worker.locale = crate::i18n::Locale::Dutch;
+        worker.locale = crate::i18n::Locale::Arabic;
         worker
             .handle_command(Command::CreatePoll {
                 chat: "120363000000000001@g.us".into(),
@@ -19840,7 +19840,7 @@ mod tests {
         assert_eq!(
             said,
             [Some(
-                crate::i18n::gettext(crate::i18n::Locale::Dutch, "Not connected to WhatsApp")
+                crate::i18n::gettext(crate::i18n::Locale::Arabic, "Not connected to WhatsApp")
                     .into_owned()
             )]
         );
@@ -19851,7 +19851,7 @@ mod tests {
     /// its own. Anything else is passed on as it came.
     #[test]
     fn a_deep_helpers_reason_is_said_in_the_workers_language() {
-        let locale = crate::i18n::Locale::Dutch;
+        let locale = crate::i18n::Locale::Arabic;
         assert_eq!(
             sticker_failure(locale, "A pack needs a name"),
             crate::i18n::gettext(locale, "A pack needs a name")

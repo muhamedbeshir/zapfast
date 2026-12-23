@@ -2409,16 +2409,15 @@ mod tests {
         );
         assert_eq!(rows("github"), ["Check for updates"]);
         assert!(rows("proxy").is_empty(), "an empty section is left out");
-        // German folds its umlauts, so "tone" finds "Töne".
-        let german = |query| titles(window(Locale::German), &Filter::new(query));
-        assert_eq!(german("tone"), ["Töne für Gruppennachrichten abspielen"]);
+        let arabic = |query| titles(window(Locale::Arabic), &Filter::new(query));
+        assert_eq!(arabic("أصوات لرسائل"), ["تشغيل أصوات لرسائل المجموعات"]);
     }
 
     #[test]
     fn a_translated_setting_is_found_in_english_too() {
-        let german = |query| titles(window(Locale::German), &Filter::new(query));
-        assert_eq!(german("Nachrichtenton"), ["Nachrichtenton"]);
-        assert_eq!(german("message sound"), ["Nachrichtenton"]);
+        let arabic = |query| titles(window(Locale::Arabic), &Filter::new(query));
+        assert_eq!(arabic("صوت الرسائل"), ["صوت الرسائل"]);
+        assert_eq!(arabic("message sound"), ["صوت الرسائل"]);
     }
 
     /// What the theme setting says of a status is found in English too. It is
@@ -2438,21 +2437,19 @@ mod tests {
             !said.contains("gettext("),
             "asked for through gettext, a status loses its English words: {said}"
         );
-        let text = theme_status(Locale::German, fastframe_theme::Status::Loading);
+        let text = theme_status(Locale::Arabic, fastframe_theme::Status::Loading);
         assert_eq!(text.source, "Loading local themes…");
         assert_eq!(
             text.shown,
-            crate::i18n::gettext(Locale::German, "Loading local themes…")
+            crate::i18n::gettext(Locale::Arabic, "Loading local themes…")
         );
     }
 
     #[test]
     fn a_matching_section_title_keeps_all_its_rows() {
-        let rows = titles(window(Locale::German), &Filter::new("notifications"));
+        let rows = titles(window(Locale::Arabic), &Filter::new("notifications"));
         assert_eq!(rows.len(), 3);
-        let rows = titles(window(Locale::German), &Filter::new("benachrichtigungen"));
-        assert_eq!(rows.len(), 3);
-        let rows = titles(window(Locale::Turkish), &Filter::new("bildirimler"));
+        let rows = titles(window(Locale::Arabic), &Filter::new("الإشعارات"));
         assert_eq!(rows.len(), 3);
     }
 

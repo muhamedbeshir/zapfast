@@ -447,11 +447,6 @@ fn last_seen_relative_to(locale: Locale, today: Date, when: &ZonedDateTime) -> S
         1 => gettext(locale, "last seen yesterday at {time}").replace("{time}", &time),
         2..=6 => {
             let weekday = weekday_name(locale, date.weekday());
-            // Mid-sentence, only English and German keep the capital.
-            let weekday = match locale {
-                Locale::English | Locale::German => weekday,
-                _ => weekday.to_lowercase(),
-            };
             gettext(locale, "last seen {weekday} at {time}")
                 .replace("{weekday}", &weekday)
                 .replace("{time}", &time)
@@ -549,6 +544,8 @@ pub fn month_heading(locale: Locale, month: Date) -> String {
 
 /// The two-letter weekday headings, Monday first, for the day filter's grid.
 /// Taken by character, so a name that is not ASCII is not split mid-glyph.
+/// Arabic names all start with the article, which would make every heading the
+/// same two letters, so theirs start after it.
 pub fn weekday_headings(locale: Locale) -> [String; 7] {
     use jiff::civil::Weekday;
     [
@@ -560,7 +557,11 @@ pub fn weekday_headings(locale: Locale) -> [String; 7] {
         Weekday::Saturday,
         Weekday::Sunday,
     ]
-    .map(|weekday| weekday_name(locale, weekday).chars().take(2).collect())
+    .map(|weekday| {
+        let name = weekday_name(locale, weekday);
+        let name = name.strip_prefix("ال").unwrap_or(&name);
+        name.chars().take(2).collect()
+    })
 }
 
 /// A month's name in a date, after the day's number: "23 September". A
@@ -592,19 +593,25 @@ fn month_in_date(locale: Locale, month: i8) -> String {
     }
 }
 
-/// A date as "23 Sep 2026".
+/// A date as "23 Sep 2026". Arabic does not shorten its months: three letters
+/// of one are a word cut short, so it keeps the whole name.
 pub fn short_date(locale: Locale, date: Date) -> String {
-    let month: String = month_in_date(locale, date.month())
-        .chars()
-        .take(3)
-        .collect();
+    let month = month_in_date(locale, date.month());
+    let month: String = match locale {
+        Locale::English => month.chars().take(3).collect(),
+        Locale::Arabic => month,
+    };
     format!("{} {month} {}", date.day(), date.year())
 }
 
 /// A date with its weekday, as "Wednesday, 23 September 2026".
 pub fn long_date(locale: Locale, date: Date) -> String {
+    let comma = match locale {
+        Locale::English => ",",
+        Locale::Arabic => "،",
+    };
     format!(
-        "{}, {} {} {}",
+        "{}{comma} {} {} {}",
         weekday_name(locale, date.weekday()),
         date.day(),
         month_in_date(locale, date.month()),
@@ -1141,7 +1148,7 @@ mod tests {
         assert_eq!(length(720), "12 min");
         assert_eq!(length(3725), "1 h 2 min");
         assert_eq!(length(3600), "1 h");
-        assert_eq!(super::call_length(Locale::German, 754), "12 Min. 34 Sek.");
+        assert_eq!(super::call_length(Locale::Arabic, 754), "12 د 34 ث");
     }
 
     #[test]
@@ -1480,15 +1487,9 @@ mod tests {
         assert_eq!(english(later(7)), "last seen 14 Nov 2023");
         assert_eq!(english(later(30)), "last seen 14 Nov 2023");
 
-        // Mid-sentence weekdays keep their capital only where the language
-        // writes one.
         assert_eq!(
-            last_seen_relative_to(Locale::Italian, later(3), &when),
-            format!("ultimo accesso martedì alle {time}")
-        );
-        assert_eq!(
-            last_seen_relative_to(Locale::German, later(3), &when),
-            format!("zuletzt online am Dienstag um {time}")
+            last_seen_relative_to(Locale::Arabic, later(3), &when),
+            format!("آخر ظهور الثلاثاء في {time}")
         );
         for locale in Locale::ALL {
             for days in [0, 1, 3, 30] {
@@ -1511,8 +1512,8 @@ mod tests {
             }
         }
         assert_eq!(
-            short_date(Locale::German, jiff::civil::date(2024, 3, 5)),
-            "5 Mär 2024"
+            short_date(Locale::Arabic, jiff::civil::date(2024, 3, 5)),
+            "5 مارس 2024"
         );
     }
 
@@ -1541,67 +1542,33 @@ mod tests {
         }
     }
 
-    /// Polish writes a month after a day's number in its genitive form,
-    /// "26 listopada 2026", and a calendar heading in the plain one (#1162).
+    /// The day filter's headings tell the days apart in every language.
     #[test]
-    fn polish_dates_take_the_month_in_a_date() {
-        let date = jiff::civil::date(2026, 11, 26);
-        assert_eq!(
-            long_date(Locale::Polish, date),
-            format!(
-                "{}, 26 listopada 2026",
-                weekday_name(Locale::Polish, date.weekday())
-            )
-        );
-        assert_eq!(short_date(Locale::Polish, date), "26 lis 2026");
-        assert_eq!(month_heading(Locale::Polish, date), "listopad 2026");
-        assert_eq!(month_in_date(Locale::Polish, 9), "września");
-    }
-
-    #[test]
-    fn portuguese_stamps_are_translated() {
-        let when = Timestamp::from_second(1_700_000_000)
-            .expect("valid")
-            .to_zoned_datetime(jiff::tz::TimeZone::UTC);
-        let date = when.date();
-        for locale in [Locale::PortugueseBrazil, Locale::PortuguesePortugal] {
-            assert_eq!(
-                stamp_relative_to(locale, date, date.tomorrow().expect("date"), &when),
-                "Ontem",
-                "{locale:?}"
-            );
-            assert_eq!(
-                stamp_relative_to(
-                    locale,
-                    date,
-                    date.checked_add(jiff::Span::new().days(3)).expect("date"),
-                    &when
-                ),
-                "Terça-feira",
-                "{locale:?}"
-            );
+    fn weekday_headings_are_all_different() {
+        for locale in Locale::ALL {
+            let headings = weekday_headings(locale);
+            let distinct: std::collections::HashSet<_> = headings.iter().collect();
+            assert_eq!(distinct.len(), 7, "{locale:?}: {headings:?}");
         }
     }
 
     #[test]
-    fn turkish_stamps_are_translated() {
+    fn arabic_stamps_and_dates_are_translated() {
         let when = Timestamp::from_second(1_700_000_000)
             .expect("valid")
             .to_zoned_datetime(jiff::tz::TimeZone::UTC);
         let date = when.date();
-        assert_eq!(
-            stamp_relative_to(Locale::Turkish, date, date.tomorrow().expect("date"), &when),
-            "Dün"
-        );
-        assert_eq!(
-            stamp_relative_to(
-                Locale::Turkish,
-                date,
-                date.checked_add(jiff::Span::new().days(3)).expect("date"),
-                &when
-            ),
-            "Salı"
-        );
+        let after = |days: i64| {
+            let today = date
+                .checked_add(jiff::Span::new().days(days))
+                .expect("date");
+            stamp_relative_to(Locale::Arabic, date, today, &when)
+        };
+        assert_eq!(after(1), "أمس");
+        assert_eq!(after(3), "الثلاثاء");
+        assert_eq!(after(30), "14 نوفمبر 2023");
+        assert_eq!(long_date(Locale::Arabic, date), "الثلاثاء، 14 نوفمبر 2023");
+        assert_eq!(month_heading(Locale::Arabic, date), "نوفمبر 2023");
     }
 
     #[test]

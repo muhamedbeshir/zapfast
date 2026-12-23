@@ -4411,15 +4411,15 @@ mod tests {
             assert_eq!(draft.validated().unwrap_err(), refusal);
             // The worker sends the English text back.
             assert_eq!(refusal.to_string(), written);
-            let said = crate::i18n::gettext(Locale::Spanish, written);
-            assert_eq!(refusal.said(Locale::Spanish), said, "{refusal:?}");
+            let said = crate::i18n::gettext(Locale::Arabic, written);
+            assert_eq!(refusal.said(Locale::Arabic), said, "{refusal:?}");
             assert_eq!(
-                PollRefusal::of_text(Locale::Spanish, written).as_deref(),
+                PollRefusal::of_text(Locale::Arabic, written).as_deref(),
                 Some(said.as_ref())
             );
         }
         assert_eq!(
-            PollRefusal::of_text(Locale::Spanish, "WhatsApp's words"),
+            PollRefusal::of_text(Locale::Arabic, "WhatsApp's words"),
             None
         );
     }
@@ -4561,7 +4561,7 @@ mod tests {
             caption: Some("look".into()),
             media: media(),
         };
-        assert_eq!(photo.summary_in(Locale::Spanish), "Foto: look");
+        assert_eq!(photo.summary_in(Locale::Arabic), "صورة: look");
         assert_eq!(photo.summary_in(Locale::English), "Photo: look");
         let voice = Content::Audio {
             media: media(),
@@ -4569,21 +4569,21 @@ mod tests {
             voice_note: true,
             waveform: Vec::new(),
         };
-        assert_eq!(voice.summary_in(Locale::Spanish), "Mensaje de voz (1:05)");
+        assert_eq!(voice.summary_in(Locale::Arabic), "رسالة صوتية (1:05)");
         // The longest label wins: a video message is not a "Video".
         assert_eq!(
-            localized_summary(Locale::Spanish, "Video message (0:12)"),
-            "Videomensaje (0:12)"
+            localized_summary(Locale::Arabic, "Video message (0:12)"),
+            "رسالة فيديو (0:12)"
         );
         // Only a whole label followed by its caption or length is one.
         assert_eq!(
-            localized_summary(Locale::Spanish, "Photographs"),
+            localized_summary(Locale::Arabic, "Photographs"),
             "Photographs"
         );
         // Text is the sender's words, even when it reads like a label.
         let text = Content::text("Location: home");
-        assert_eq!(text.summary_in(Locale::Spanish), "Location: home");
-        assert_eq!(text.full_summary_in(Locale::Spanish), "Location: home");
+        assert_eq!(text.summary_in(Locale::Arabic), "Location: home");
+        assert_eq!(text.full_summary_in(Locale::Arabic), "Location: home");
     }
 
     /// Each kind the worker files for a message this device could not open is
@@ -4602,8 +4602,8 @@ mod tests {
             "message",
         ] {
             assert_eq!(
-                unsupported_kind(Locale::Spanish, what),
-                crate::i18n::pgettext(Locale::Spanish, "unsupported message", what),
+                unsupported_kind(Locale::Arabic, what),
+                crate::i18n::pgettext(Locale::Arabic, "unsupported message", what),
                 "{what}"
             );
         }
@@ -4612,22 +4612,22 @@ mod tests {
             "edited message",
         ] {
             assert_eq!(
-                unsupported_kind(Locale::Spanish, sentence),
-                crate::i18n::gettext(Locale::Spanish, sentence),
+                unsupported_kind(Locale::Arabic, sentence),
+                crate::i18n::gettext(Locale::Arabic, sentence),
                 "{sentence}"
             );
         }
         let later = "a later build's word";
-        assert_eq!(unsupported_kind(Locale::Spanish, later), later);
+        assert_eq!(unsupported_kind(Locale::Arabic, later), later);
         let placeholder = Content::Unsupported {
             what: "group invite".into(),
         };
         let said = format!(
             "{} ({})",
-            crate::i18n::gettext(Locale::Spanish, "Unsupported message"),
-            unsupported_kind(Locale::Spanish, "group invite")
+            crate::i18n::gettext(Locale::Arabic, "Unsupported message"),
+            unsupported_kind(Locale::Arabic, "group invite")
         );
-        assert_eq!(placeholder.summary_in(Locale::Spanish), said);
+        assert_eq!(placeholder.summary_in(Locale::Arabic), said);
     }
 
     /// A stored preview or quote of an unsupported message says the kind in
@@ -4636,36 +4636,33 @@ mod tests {
     #[test]
     fn a_stored_unsupported_summary_says_its_kind_in_the_interface_language() {
         use crate::i18n::Locale;
-        let label = crate::i18n::gettext(Locale::Spanish, "Unsupported message");
+        let label = crate::i18n::gettext(Locale::Arabic, "Unsupported message");
         assert_eq!(
-            localized_summary(Locale::Spanish, "Unsupported message (group invite)"),
+            localized_summary(Locale::Arabic, "Unsupported message (group invite)"),
             format!(
                 "{label} ({})",
-                unsupported_kind(Locale::Spanish, "group invite")
+                unsupported_kind(Locale::Arabic, "group invite")
             )
         );
         assert_eq!(
             localized_summary(
-                Locale::Spanish,
+                Locale::Arabic,
                 "Unsupported message (Waiting for this message. Open WhatsApp on your phone)"
             ),
             format!(
                 "{label} ({})",
                 unsupported_kind(
-                    Locale::Spanish,
+                    Locale::Arabic,
                     "Waiting for this message. Open WhatsApp on your phone"
                 )
             )
         );
         assert_eq!(
-            localized_summary(
-                Locale::Spanish,
-                "Unsupported message (a later build's word)"
-            ),
+            localized_summary(Locale::Arabic, "Unsupported message (a later build's word)"),
             format!("{label} (a later build's word)")
         );
         assert_eq!(
-            localized_summary(Locale::Spanish, "Unsupported message"),
+            localized_summary(Locale::Arabic, "Unsupported message"),
             label
         );
         // A text message that reads like the label is the sender's words.
@@ -4679,7 +4676,7 @@ mod tests {
             status: Delivery::Sent,
         };
         assert_eq!(
-            words.full_in(Locale::Spanish),
+            words.full_in(Locale::Arabic),
             "Unsupported message: please call"
         );
     }
@@ -4696,13 +4693,10 @@ mod tests {
             labelled,
             mentions: Vec::new(),
         };
-        assert_eq!(quote(Some(true)).summary_in(Locale::Spanish), "Foto: look");
-        assert_eq!(
-            quote(Some(false)).summary_in(Locale::Spanish),
-            "Photo: look"
-        );
+        assert_eq!(quote(Some(true)).summary_in(Locale::Arabic), "صورة: look");
+        assert_eq!(quote(Some(false)).summary_in(Locale::Arabic), "Photo: look");
         // A quote archived before `labelled` was kept still translates.
-        assert_eq!(quote(None).summary_in(Locale::Spanish), "Foto: look");
+        assert_eq!(quote(None).summary_in(Locale::Arabic), "صورة: look");
         let last = |labelled| LastMessage {
             from_me: false,
             sender: String::new(),
@@ -4712,8 +4706,8 @@ mod tests {
             labelled,
             status: Delivery::Read,
         };
-        assert_eq!(last(true).full_in(Locale::Spanish), "Foto: look\nagain");
-        assert_eq!(last(false).full_in(Locale::Spanish), "Photo: look\nagain");
+        assert_eq!(last(true).full_in(Locale::Arabic), "صورة: look\nagain");
+        assert_eq!(last(false).full_in(Locale::Arabic), "Photo: look\nagain");
     }
 
     /// Every label has its own literal `gettext` call, so xgettext extracts
@@ -4721,9 +4715,8 @@ mod tests {
     #[test]
     fn every_summary_label_is_translated() {
         use crate::i18n::Locale;
-        // Russian spells every label but GIF in its own script.
-        for label in SUMMARY_LABELS.into_iter().filter(|label| *label != "GIF") {
-            assert_ne!(summary_label(Locale::Russian, label), label);
+        for label in SUMMARY_LABELS {
+            assert_ne!(summary_label(Locale::Arabic, label), label);
         }
     }
 

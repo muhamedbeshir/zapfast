@@ -1006,7 +1006,7 @@ mod emoji_tests {
 
     /// Every section an emoji grid names is asked for by its own literal, so a
     /// catalog can translate it, and a language without the words keeps the
-    /// English. Turkish has "Recent" in its catalog today.
+    /// English. Arabic has "Recent" in its catalog.
     #[test]
     fn every_emoji_section_is_named_through_gettext() {
         let source = include_str!("picker.rs");
@@ -1018,8 +1018,8 @@ mod emoji_tests {
             assert!(named(label), "{label:?} is not a gettext literal");
         }
         assert_eq!(
-            section_name(crate::i18n::Locale::Turkish, "Recent"),
-            "Son kullanılanlar"
+            section_name(crate::i18n::Locale::Arabic, "Recent"),
+            "الأخيرة"
         );
         assert_eq!(
             section_name(crate::i18n::Locale::default(), "Flags"),

@@ -305,17 +305,7 @@ mod tests {
     #[test]
     fn aliases_come_from_the_catalog() {
         assert_eq!(everyone_alias(Locale::English), "all");
-        assert_eq!(everyone_alias(Locale::PortugueseBrazil), "todos");
-        assert_eq!(everyone_alias(Locale::PortuguesePortugal), "todos");
-        assert_eq!(everyone_alias(Locale::German), "alle");
-        assert_eq!(everyone_alias(Locale::Spanish), "todos");
-        assert_eq!(everyone_alias(Locale::Italian), "tutti");
-        assert_eq!(everyone_alias(Locale::French), "tous");
-        assert_eq!(everyone_alias(Locale::Russian), "все");
-        assert_eq!(everyone_alias(Locale::ChineseSimplified), "所有人");
-        assert_eq!(everyone_alias(Locale::ChineseTraditional), "所有人");
-        assert_eq!(everyone_alias(Locale::Turkish), "herkes");
-        assert_eq!(everyone_alias(Locale::Indonesian), "semua");
+        assert_eq!(everyone_alias(Locale::Arabic), "الجميع");
     }
 
     #[test]

@@ -4460,9 +4460,9 @@ pub fn apply_flags(app: &mut App, page: Option<&str>) {
                         .push(crate::model::Action::OpenChat(SAMPLES[0].id.into()));
                 }
             }
-            "forward-portuguese" => {
+            "forward-arabic" => {
                 apply_flags(app, Some("forward"));
-                app.locale = crate::i18n::Locale::PortugueseBrazil;
+                app.locale = crate::i18n::Locale::Arabic;
             }
             "view-once" | "view-once-off" => {
                 let (photo, _) = sample_files(app);
@@ -7492,15 +7492,15 @@ mod tests {
         assert!(label.contains(", replying to You: "), "{label}");
     }
 
-    /// The header's buttons are named in the reader's language: in Dutch a
-    /// screen reader hears the New chat button as "Nieuwe chat", the tooltip
+    /// The header's buttons are named in the reader's language: in Arabic a
+    /// screen reader hears the New chat button as "دردشة جديدة", the tooltip
     /// it shows (#1150, #904).
     #[test]
     fn the_new_chat_button_is_named_in_the_readers_language() {
         let ctx = egui::Context::default();
         ctx.enable_accesskit();
         let mut app = app();
-        app.locale = crate::i18n::Locale::Dutch;
+        app.locale = crate::i18n::Locale::Arabic;
         app.attach(&ctx);
         render(&mut app, &ctx);
         let new_chat = crate::i18n::gettext(app.locale, "New chat");
@@ -7518,14 +7518,14 @@ mod tests {
     }
 
     /// A reply reads the quoted summary in the interface language, as its
-    /// quote block draws it (#527): "Voice message" in a German interface
-    /// reads "Sprachnachricht".
+    /// quote block draws it (#527): "Voice message" in an Arabic interface
+    /// reads "رسالة صوتية".
     #[test]
     fn a_reply_reads_the_quoted_summary_in_the_interface_language() {
         let ctx = egui::Context::default();
         ctx.enable_accesskit();
         let mut app = app();
-        app.locale = crate::i18n::Locale::German;
+        app.locale = crate::i18n::Locale::Arabic;
         app.attach(&ctx);
         render(&mut app, &ctx);
         let chat = app.open_chat.clone().unwrap();
@@ -7534,17 +7534,16 @@ mod tests {
             .and_then(|message| message.quoted.clone())
             .expect("the demo's reply");
         let english = quoted.summary.clone();
-        let german = quoted.summary_in(app.locale).into_owned();
-        assert_ne!(german, english, "the catalog translates the label");
+        let arabic = quoted.summary_in(app.locale).into_owned();
+        assert_ne!(arabic, english, "the catalog translates the label");
         let label = accessible_nodes(&mut app, &ctx, Vec::new())
             .into_iter()
             .map(|(text, _, _)| text)
             .find(|text| {
-                text.contains("Listened, agreed on all three points.")
-                    && text.contains(", replying to ")
+                text.contains("Listened, agreed on all three points.") && text.contains(", رد على ")
             })
             .expect("the reply's label");
-        assert!(label.contains(&format!(": {german}")), "{label}");
+        assert!(label.contains(&format!(": {arabic}")), "{label}");
         assert!(!label.contains(&english), "{label}");
     }
 
@@ -8232,8 +8231,8 @@ mod tests {
     }
 
     /// The conversation draws its own words in the reader's language: in
-    /// Dutch an edited message ends in "bewerkt", and a document says
-    /// "12 pagina's", where both read in English (#1150, #904).
+    /// Arabic an edited message ends in "معدّلة", and a document says
+    /// "12 صفحة", where both read in English (#1150, #904).
     #[test]
     fn the_edited_mark_and_a_documents_pages_are_drawn_in_the_readers_language() {
         fn texts(shape: &egui::Shape, out: &mut Vec<String>) {
@@ -8244,7 +8243,7 @@ mod tests {
             }
         }
         let mut app = app();
-        app.locale = crate::i18n::Locale::Dutch;
+        app.locale = crate::i18n::Locale::Arabic;
         let ctx = egui::Context::default();
         app.attach(&ctx);
         render(&mut app, &ctx);
@@ -10489,7 +10488,7 @@ mod tests {
     fn direct_delete_controls_use_the_selected_locale() {
         for for_everyone in [false, true] {
             let mut app = app();
-            app.locale = crate::i18n::Locale::PortugueseBrazil;
+            app.locale = crate::i18n::Locale::Arabic;
             app.dialog = Some(crate::model::Dialog::ConfirmDeleteMessage {
                 chat: SAMPLES[0].id.to_owned(),
                 message: "fixture".into(),
@@ -10500,12 +10499,12 @@ mod tests {
             let labels = accessible_labels(&mut app, &ctx);
             for expected in [
                 if for_everyone {
-                    "Apagar para todos?"
+                    "هل تريد الحذف لدى الجميع؟"
                 } else {
-                    "Apagar para mim?"
+                    "هل تريد الحذف لديك؟"
                 },
-                "Apagar",
-                "Cancelar",
+                "حذف",
+                "إلغاء",
             ] {
                 assert!(labels.iter().any(|label| label == expected), "{labels:?}");
             }
@@ -10827,7 +10826,7 @@ mod tests {
             "wide",
             "rail",
             "search",
-            "forward-portuguese",
+            "forward-arabic",
             "staged",
             "view-once-off",
             "view-once",
@@ -11543,21 +11542,18 @@ mod tests {
     fn singular_forward_headings_use_the_forwarding_translation_in_both_steps() {
         for page in ["forward", "forward-review"] {
             let mut app = app();
-            app.locale = crate::i18n::Locale::PortugueseBrazil;
+            app.locale = crate::i18n::Locale::Arabic;
             apply_flags(&mut app, Some(page));
             let ctx = egui::Context::default();
             app.attach(&ctx);
             let labels = accessible_labels(&mut app, &ctx);
             assert!(
-                labels.iter().any(|label| label == "Encaminhar mensagem"),
+                labels.iter().any(|label| label == "تحويل الرسالة"),
                 "{page}: {labels:?}"
             );
             if page == "forward-review" {
-                assert!(labels.iter().any(|label| label == "Voltar"), "{labels:?}");
-                assert!(
-                    labels.iter().any(|label| label == "Encaminhar"),
-                    "{labels:?}"
-                );
+                assert!(labels.iter().any(|label| label == "رجوع"), "{labels:?}");
+                assert!(labels.iter().any(|label| label == "تحويل"), "{labels:?}");
             }
         }
     }
@@ -11581,7 +11577,7 @@ mod tests {
                 app.backend.record_demo_commands();
                 let ctx = egui::Context::default();
                 app.attach(&ctx);
-                app.locale = crate::i18n::Locale::PortugueseBrazil;
+                app.locale = crate::i18n::Locale::Arabic;
                 apply_flags(&mut app, Some(page));
                 let selected = app.forward_recipients.clone();
                 let limit = app.forward_limit;
@@ -12394,7 +12390,7 @@ mod tests {
             }
         }
         let mut app = app();
-        app.locale = crate::i18n::Locale::Dutch;
+        app.locale = crate::i18n::Locale::Arabic;
         apply_flags(&mut app, Some("info"));
         let ctx = egui::Context::default();
         app.attach(&ctx);
@@ -21788,14 +21784,14 @@ mod tests {
     }
 
     /// A search field's clear button is named in the reader's language: in
-    /// Dutch a screen reader hears "Wissen" where it heard "Clear" (#1150,
+    /// Arabic a screen reader hears "مسح" where it heard "Clear" (#1150,
     /// #904).
     #[test]
     fn a_search_fields_clear_button_is_named_in_the_readers_language() {
         let ctx = egui::Context::default();
         ctx.enable_accesskit();
         let mut app = app();
-        app.locale = crate::i18n::Locale::Dutch;
+        app.locale = crate::i18n::Locale::Arabic;
         app.search = "Ada".to_owned();
         app.attach(&ctx);
         render(&mut app, &ctx);
@@ -25039,7 +25035,7 @@ mod tests {
     /// Long translated unavailable-quote labels leave Cancel visible and clickable.
     #[test]
     fn an_unavailable_private_quote_keeps_cancel_inside_a_narrow_composer() {
-        for locale in [crate::i18n::Locale::English, crate::i18n::Locale::German] {
+        for locale in [crate::i18n::Locale::English, crate::i18n::Locale::Arabic] {
             for width in [260.0, 360.0] {
                 let ctx = egui::Context::default();
                 ctx.enable_accesskit();
@@ -25048,6 +25044,7 @@ mod tests {
                 app.locale = locale;
                 app.sidebar_visible = false;
                 app.attach(&ctx);
+                let cancel_name = crate::i18n::gettext(locale, "Cancel reply (Esc)");
                 let mut cancel = None;
                 let mut frame = |events| {
                     let mut output = ctx.run_ui(
@@ -25068,7 +25065,7 @@ mod tests {
                     output.textures_delta.clear();
                     if let Some(tree) = output.platform_output.accesskit_update {
                         for (_, node) in tree.nodes {
-                            if node.label() == Some("Cancel reply (Esc)")
+                            if node.label() == Some(cancel_name.as_ref())
                                 && let Some(bounds) = node.bounds()
                             {
                                 let scale = ctx.pixels_per_point() as f64;

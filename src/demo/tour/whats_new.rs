@@ -273,7 +273,7 @@ pub(super) fn script() -> Vec<Cue> {
     add(73.2, Key(K::Comma, command(), "Ctrl + , · Settings"));
     add(74.2, Move(Label("English")));
     add(74.6, Click(left));
-    add(75.3, Move(Label("Deutsch")));
+    add(75.3, Move(Label("العربية")));
     add(75.7, Wheel(-160.0));
     add(76.8, esc("Esc · Close the list"));
     add(77.2, Key(K::F, command(), "Ctrl + F · Search settings"));

@@ -2850,7 +2850,7 @@ mod tests {
     #[test]
     fn the_lists_title_is_translated() {
         let (_directory, mut app, _ids, _ctx) = rail_app(1);
-        app.locale = crate::i18n::Locale::Dutch;
+        app.locale = crate::i18n::Locale::Arabic;
         let calls = crate::i18n::gettext(app.locale, "Calls");
         assert_ne!(calls, "Calls", "the catalog translates the name");
         assert_eq!(tab_title(&app, &Page::Calls), calls);
@@ -2878,7 +2878,7 @@ mod tests {
     /// and plural form, and a chat marked unread by hand hears no count.
     #[test]
     fn the_unread_state_is_announced_in_the_readers_language() {
-        let locale = crate::i18n::Locale::Dutch;
+        let locale = crate::i18n::Locale::Arabic;
         let mut chat = Chat::new("4917000000001@s.whatsapp.net".to_owned(), "Ada".to_owned());
         chat.unread = 3;
         let count = crate::i18n::ngettext(locale, "{} unread message", "{} unread messages", 3)
@@ -3131,7 +3131,7 @@ mod tests {
 
     #[test]
     fn clear_chat_in_the_list_menu_confirms_for_the_clicked_chat_when_connected() {
-        for locale in [crate::i18n::Locale::English, crate::i18n::Locale::German] {
+        for locale in [crate::i18n::Locale::English, crate::i18n::Locale::Arabic] {
             let directory = tempfile::tempdir().unwrap();
             let (mut app, _) = App::headless(AppDirs::under(directory.path()), Settings::default());
             let clicked = Chat::new("clicked@g.us".into(), "Clicked group".into());

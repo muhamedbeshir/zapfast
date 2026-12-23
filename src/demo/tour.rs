@@ -1994,7 +1994,7 @@ mod tests {
                         .as_ref()
                         .is_some_and(|(_, selected)| selected.len() >= 2),
                     matches!(app.dialog, Some(Dialog::Forward { .. })),
-                    app.page == Page::Settings && tour.labels.contains_key("Русский"),
+                    app.page == Page::Settings && tour.labels.contains_key("العربية"),
                     app.settings_search == "privacy" && tour.labels.contains_key("Last seen"),
                     app.settings.theme == ThemeChoice::Light,
                 ];

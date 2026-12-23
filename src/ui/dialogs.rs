@@ -2301,13 +2301,10 @@ mod tests {
     }
 
     #[test]
-    fn chinese_delete_body_is_neutral_for_one_or_multiple_selected_messages() {
+    fn arabic_delete_body_names_every_place_it_deletes_from() {
         for count in [1, 2] {
-            let body =
-                super::deletion_body(crate::i18n::Locale::ChineseSimplified, false, Some(count));
-            assert!(body.contains("手机和关联设备"), "{body}");
-            assert!(body.contains("所选消息"), "{body}");
-            assert!(!body.contains("这些消息"), "{body}");
+            let body = super::deletion_body(crate::i18n::Locale::Arabic, false, Some(count));
+            assert!(body.contains("هاتفك وأجهزتك المرتبطة"), "{body}");
         }
     }
     use crate::model::{Chat, ChatKind};
@@ -2395,12 +2392,12 @@ mod deletion_count_tests {
             "2 selected messages"
         );
         for (count, expected) in [
-            (1, "1 сообщение выбрано"),
-            (2, "2 сообщения выбрано"),
-            (5, "5 сообщений выбрано"),
+            (1, "1 رسالة محددة"),
+            (2, "2 رسالة محددة"),
+            (5, "5 رسائل محددة"),
         ] {
             assert_eq!(
-                super::selected_message_count(crate::i18n::Locale::Russian, count),
+                super::selected_message_count(crate::i18n::Locale::Arabic, count),
                 expected
             );
         }

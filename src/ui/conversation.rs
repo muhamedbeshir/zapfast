@@ -1071,7 +1071,10 @@ fn subtitle(app: &App, chat: &Chat) -> (String, Color32) {
     }
     if let Some(presence) = app.presence.get(&chat.id) {
         if presence.online {
-            return ("online".to_owned(), palette.accent);
+            return (
+                crate::i18n::gettext(app.locale, "online").into_owned(),
+                palette.accent,
+            );
         }
         if let Some(seen) = presence.last_seen {
             return (crate::util::last_seen(app.locale, seen), palette.secondary);
@@ -13020,13 +13023,13 @@ mod tests {
 
     /// Each reason the keyboard menu speaks for an unavailable card button
     /// goes through gettext as its own literal, so extraction finds it and
-    /// translators get it. No catalog translates them yet, and the template
+    /// translators get it. The template
     /// is regenerated on main, so this file's own gettext calls prove the
     /// literal. The test walks the same table the menu reads.
     #[test]
     fn unavailable_reasons_are_spoken_through_gettext() {
         const SOURCE: &str = include_str!("conversation.rs");
-        let locale = crate::i18n::Locale::German;
+        let locale = crate::i18n::Locale::Arabic;
         for blocker in ButtonBlocker::ALL {
             let shown = blocker.shown();
             let spoken = blocker.said(locale);
@@ -15399,23 +15402,23 @@ mod reaction_tests {
         std::fs::write(&file, b"jpeg").unwrap();
         let mut labels = Vec::new();
         for row in menu_fixtures(&file) {
-            let spanish = drawn_menu_words(crate::i18n::Locale::Spanish, &row);
+            let arabic = drawn_menu_words(crate::i18n::Locale::Arabic, &row);
             for english in drawn_menu_words(crate::i18n::Locale::English, &row) {
-                assert!(!spanish.contains(&english), "{english} in {spanish:?}");
+                assert!(!arabic.contains(&english), "{english} in {arabic:?}");
             }
-            labels.extend(spanish);
+            labels.extend(arabic);
         }
-        for spanish in [
-            "Responder",
-            "Copiar texto",
-            "Eliminar para mí",
-            "Abrir archivo",
-            "Mostrar en la carpeta",
-            "Descargar",
+        for arabic in [
+            "رد",
+            "نسخ النص",
+            "الحذف لدي",
+            "فتح الملف",
+            "إظهار في المجلد",
+            "تنزيل",
         ] {
             assert!(
-                labels.iter().any(|label| label == spanish),
-                "{spanish} in {labels:?}"
+                labels.iter().any(|label| label == arabic),
+                "{arabic} in {labels:?}"
             );
         }
     }
@@ -15483,7 +15486,7 @@ mod reaction_tests {
             selection_delete_items(
                 ui,
                 &crate::theme::Palette::dark(),
-                crate::i18n::Locale::Spanish,
+                crate::i18n::Locale::Arabic,
                 "chat",
                 true,
                 &["message".to_owned()],
@@ -15500,15 +15503,15 @@ mod reaction_tests {
             .iter()
             .filter_map(|(_, node)| node.label())
             .collect();
-        assert!(labels.contains(&"Eliminar para todos"), "{labels:?}");
-        assert!(labels.contains(&"Eliminar para mí"), "{labels:?}");
+        assert!(labels.contains(&"الحذف لدى الجميع"), "{labels:?}");
+        assert!(labels.contains(&"الحذف لدي"), "{labels:?}");
     }
 
     #[test]
     fn the_message_menu_measures_star_and_unstar() {
-        let labels = message_menu_labels(crate::i18n::Locale::German);
-        assert!(labels.iter().any(|label| label == "Markierung entfernen"));
-        assert!(labels.iter().any(|label| label == "Markieren"));
+        let labels = message_menu_labels(crate::i18n::Locale::Arabic);
+        assert!(labels.iter().any(|label| label == "إزالة النجمة"));
+        assert!(labels.iter().any(|label| label == "تمييز بنجمة"));
     }
 }
 

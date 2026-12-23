@@ -940,17 +940,7 @@ mod tests {
         use crate::i18n::Locale;
         for (locale, body) in [
             (Locale::English, "New message"),
-            (Locale::PortugueseBrazil, "Nova mensagem"),
-            (Locale::PortuguesePortugal, "Nova mensagem"),
-            (Locale::German, "Neue Nachricht"),
-            (Locale::Spanish, "Mensaje nuevo"),
-            (Locale::Italian, "Nuovo messaggio"),
-            (Locale::French, "Nouveau message"),
-            (Locale::Russian, "Новое сообщение"),
-            (Locale::ChineseSimplified, "新消息"),
-            (Locale::ChineseTraditional, "新訊息"),
-            (Locale::Turkish, "Yeni mesaj"),
-            (Locale::Indonesian, "Pesan baru"),
+            (Locale::Arabic, "رسالة جديدة"),
         ] {
             assert_eq!(locked_lines(locale).1, body, "{locale:?}");
         }

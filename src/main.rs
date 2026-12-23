@@ -1211,8 +1211,8 @@ mod startup_failure_tests {
     fn the_dialog_speaks_the_saved_interface_language() {
         let directory = tempfile::tempdir().unwrap();
         let chosen = directory.path().join("chosen.json");
-        std::fs::write(&chosen, r#"{"interface_language": "de"}"#).unwrap();
-        assert_eq!(startup_failure_locale(&chosen), i18n::Locale::German);
+        std::fs::write(&chosen, r#"{"interface_language": "ar"}"#).unwrap();
+        assert_eq!(startup_failure_locale(&chosen), i18n::Locale::Arabic);
         let missing = directory.path().join("missing.json");
         assert_eq!(startup_failure_locale(&missing), i18n::resolve(None));
     }

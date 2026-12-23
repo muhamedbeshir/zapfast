@@ -44,8 +44,8 @@ Mentions in a group are written with `@`. Suggestions ignore accents and
 case, so `@jose` offers José. Choose **all** to mention
 everyone when the group's member list is available: the message shows `@all`,
 highlighted like any other mention.
-Portuguese also accepts `@todos`, and each other language accepts its own
-word; the sent message still shows `@all`. In a group of more than 32
+The Arabic interface also accepts `@الجميع`; the sent message still shows
+`@all`. In a group of more than 32
 people, only admins can mention everyone. People are notified as they are
 for any mention. Edits update the visible mentions. Editing an existing `@all`
 mention does not notify everyone again; adding `@all` in an edit requests a new

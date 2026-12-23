@@ -5,11 +5,6 @@ permalink: /whatsapp-on-linux/
 nav_order: 4
 seo:
   title: "WhatsApp for Linux: a Native App"
-alternates:
-  - lang: en
-    url: /whatsapp-on-linux/
-  - lang: pt-BR
-    url: /pt-br/
 ---
 
 WhatsApp makes apps for phones, Windows and macOS, and none for Linux. On a

@@ -2873,17 +2873,17 @@ mod tests {
     #[test]
     fn a_chip_count_is_read_as_unread_chats_in_the_interface_language() {
         use crate::i18n::Locale;
-        assert_eq!(unread_chats_label(Locale::Dutch, "All", 0), "All");
+        assert_eq!(unread_chats_label(Locale::Arabic, "All", 0), "All");
         for count in [1usize, 3] {
             let unread = crate::i18n::ngettext(
-                Locale::Dutch,
+                Locale::Arabic,
                 "{} unread chat",
                 "{} unread chats",
                 count as u32,
             )
             .replace("{}", &count.to_string());
             assert_eq!(
-                unread_chats_label(Locale::Dutch, "Unread", count),
+                unread_chats_label(Locale::Arabic, "Unread", count),
                 format!("Unread, {unread}")
             );
         }

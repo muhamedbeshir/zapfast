@@ -9050,7 +9050,10 @@ impl App {
             Action::OpenFolder(path) => {
                 if path.is_dir() {
                     if let Err(error) = open::that_detached(&path) {
-                        self.toast_error(format!("Could not open the folder: {error}"));
+                        self.toast_error(
+                            crate::i18n::gettext(self.locale, "Could not open the folder: {error}")
+                                .replace("{error}", &error.to_string()),
+                        );
                     }
                 } else {
                     self.toast_error(crate::i18n::gettext(
@@ -10110,7 +10113,10 @@ impl App {
             Action::ClearChat(chat) => self.backend.send(Command::ClearChat(chat)),
             Action::SetPinned(chat, pinned) => {
                 if pinned && self.pinned_count() >= self.pin_limit {
-                    self.toast(format!("You can only pin {} chats", self.pin_limit));
+                    self.toast(
+                        crate::i18n::gettext(self.locale, "You can only pin {} chats")
+                            .replace("{}", &self.pin_limit.to_string()),
+                    );
                     return;
                 }
                 if let Some(known) = self.chat_mut(&chat) {
@@ -11531,7 +11537,10 @@ impl App {
             self.attachment_missing(path);
         } else if allowed && path.is_file() {
             if let Err(error) = open(&path) {
-                self.toast_error(format!("Could not open the attachment: {error}"));
+                self.toast_error(
+                    crate::i18n::gettext(self.locale, "Could not open the attachment: {error}")
+                        .replace("{error}", &error.to_string()),
+                );
             } else {
                 self.video.hand_over(&path);
             }
@@ -15755,7 +15764,7 @@ mod tests {
     fn forwarding_rechecks_destinations_before_sending() {
         for left in [false, true] {
             let mut app = app();
-            app.locale = crate::i18n::Locale::PortugueseBrazil;
+            app.locale = crate::i18n::Locale::Arabic;
             let (backend, mut commands) = Backend::recording();
             app.backend = backend;
             let ctx = egui::Context::default();
@@ -15782,8 +15791,11 @@ mod tests {
             let sent = sent_forwards(&mut commands);
             assert_eq!(sent.len(), 1);
             assert_eq!(sent[0].2, ["valid"]);
-            assert!(app.toasts.iter().any(|toast| toast.message
-                == "Não é mais possível enviar mensagens para uma das conversas selecionadas"));
+            assert!(
+                app.toasts
+                    .iter()
+                    .any(|toast| toast.message == "لم تعد الكتابة ممكنة في إحدى الدردشات المحددة")
+            );
         }
     }
 
@@ -15811,7 +15823,7 @@ mod tests {
     fn shared_contact_lookup_survives_opening_and_closing_unrelated_dialogs() {
         for success in [false, true] {
             let mut app = app();
-            app.locale = crate::i18n::Locale::PortugueseBrazil;
+            app.locale = crate::i18n::Locale::Arabic;
             let (backend, _commands, events) = Backend::recording_with_events();
             app.backend = backend;
             let ctx = egui::Context::default();
@@ -15854,8 +15866,11 @@ mod tests {
             if success {
                 assert_eq!(app.open_chat.as_deref(), Some("15550000001@s.whatsapp.net"));
             } else {
-                assert!(app.toasts.iter().any(|toast| toast.message
-                    == "Não foi possível verificar o número. Tente novamente."));
+                assert!(
+                    app.toasts
+                        .iter()
+                        .any(|toast| toast.message == "تعذّر التحقق من الرقم. حاول مرة أخرى.")
+                );
             }
         }
     }
@@ -17147,14 +17162,14 @@ mod tests {
         let (mut app, mut commands) = two_accounts(directory.path());
         let ctx = egui::Context::default();
         app.apply(
-            Action::SetInterfaceLanguage(Some(crate::i18n::Locale::Dutch)),
+            Action::SetInterfaceLanguage(Some(crate::i18n::Locale::Arabic)),
             &ctx,
         );
-        assert_eq!(app.locale, crate::i18n::Locale::Dutch);
+        assert_eq!(app.locale, crate::i18n::Locale::Arabic);
         assert!(
             std::iter::from_fn(|| commands.try_recv().ok()).any(|command| matches!(
                 command,
-                Command::SetLocale(locale) if locale == crate::i18n::Locale::Dutch
+                Command::SetLocale(locale) if locale == crate::i18n::Locale::Arabic
             )),
             "the hidden account's worker is told too"
         );
@@ -17173,7 +17188,7 @@ mod tests {
             vec![("1@s.whatsapp.net".to_owned(), "You".to_owned())],
         ));
         app.apply(
-            Action::SetInterfaceLanguage(Some(crate::i18n::Locale::Dutch)),
+            Action::SetInterfaceLanguage(Some(crate::i18n::Locale::Arabic)),
             &ctx,
         );
         assert!(
@@ -21326,31 +21341,31 @@ mod tests {
     #[test]
     fn the_tray_menu_follows_the_interface_language() {
         use crate::i18n::Locale;
-        let dutch = super::tray_config(false, Locale::Dutch);
+        let arabic = super::tray_config(false, Locale::Arabic);
         assert_eq!(
-            dutch.menu,
+            arabic.menu,
             [
                 fastframe_tray::MenuItem::action(
                     super::TRAY_SHOW,
-                    crate::i18n::gettext(Locale::Dutch, "Show or hide ZapFast")
+                    crate::i18n::gettext(Locale::Arabic, "Show or hide ZapFast")
                 ),
                 fastframe_tray::MenuItem::action(
                     super::TRAY_LOCK,
-                    crate::i18n::gettext(Locale::Dutch, "Lock ZapFast")
+                    crate::i18n::gettext(Locale::Arabic, "Lock ZapFast")
                 )
                 .visible(false),
                 fastframe_tray::MenuItem::Separator,
                 fastframe_tray::MenuItem::action(
                     super::TRAY_QUIT,
-                    crate::i18n::gettext(Locale::Dutch, "Quit")
+                    crate::i18n::gettext(Locale::Arabic, "Quit")
                 ),
             ]
         );
         let mut app = app();
         assert_eq!(app.tray_locale, Locale::default());
-        app.locale = Locale::Dutch;
+        app.locale = Locale::Arabic;
         app.handle_tray();
-        assert_eq!(app.tray_locale, Locale::Dutch);
+        assert_eq!(app.tray_locale, Locale::Arabic);
     }
 
     /// The tray offers "Lock ZapFast" as soon as a password is set and stops
@@ -22422,7 +22437,7 @@ mod tests {
         let mut app = app();
         let (backend, events) = Backend::detached();
         app.backend = backend;
-        app.locale = crate::i18n::Locale::Spanish;
+        app.locale = crate::i18n::Locale::Arabic;
         events
             .send(Event::Error(
                 "This chat already has three pinned messages".into(),
@@ -22432,7 +22447,7 @@ mod tests {
         assert!(
             app.toasts
                 .iter()
-                .any(|toast| toast.message.contains("fijados")),
+                .any(|toast| toast.message.contains("مثبّتة")),
             "the toast is translated"
         );
     }
@@ -27939,10 +27954,10 @@ mod tests {
                 .collect();
             assert_eq!(ids, vec![me], "{search}");
         }
-        app.locale = crate::i18n::Locale::German;
+        app.locale = crate::i18n::Locale::Arabic;
         assert_eq!(
             app.chat_title(&app.chats[0].clone()),
-            "Carmine Paolino (Du)"
+            "Carmine Paolino (أنت)"
         );
     }
 
@@ -27956,8 +27971,8 @@ mod tests {
             assert!(app.offers_self(needle), "{needle}");
         }
         assert!(!app.offers_self("ada"));
-        app.locale = crate::i18n::Locale::Italian;
-        assert!(app.offers_self("te stesso"), "the interface language");
+        app.locale = crate::i18n::Locale::Arabic;
+        assert!(app.offers_self("نفسك"), "the interface language");
         assert!(app.offers_self("yourself"), "English still works");
         let mut own = Chat::new(app.me.clone().unwrap(), "You".into());
         own.locked = true;
@@ -28624,45 +28639,45 @@ mod tests {
     #[test]
     fn a_localized_everyone_word_becomes_the_visible_token() {
         let mut app = app();
-        app.locale = Locale::PortugueseBrazil;
+        app.locale = Locale::Arabic;
         app.chats.push(group_chat(3));
 
         let (text, mentions) =
-            app.encode_composer_mentions("123@g.us", "oi @todos, mail@todos.com @todosX".into());
+            app.encode_composer_mentions("123@g.us", "oi @الجميع, mail@الجميع.com @الجميعX".into());
 
-        assert_eq!(text, "oi @all, mail@todos.com @todosX");
+        assert_eq!(text, "oi @all, mail@الجميع.com @الجميعX");
         assert!(mentions.is_empty());
     }
 
     #[test]
-    fn english_leaves_a_portuguese_everyone_word_alone() {
+    fn english_leaves_an_arabic_everyone_word_alone() {
         let mut app = app();
         app.chats.push(group_chat(3));
 
-        let (text, _) = app.encode_composer_mentions("123@g.us", "hi @todos and @all".into());
+        let (text, _) = app.encode_composer_mentions("123@g.us", "hi @الجميع and @all".into());
 
-        assert_eq!(text, "hi @todos and @all");
+        assert_eq!(text, "hi @الجميع and @all");
     }
 
     #[test]
     fn everyone_is_not_rewritten_when_the_group_disallows_it() {
         let mut app = app();
-        app.locale = Locale::PortugueseBrazil;
+        app.locale = Locale::Arabic;
         let chat = group_chat(33);
         assert!(!chat.can_mention_everyone());
         app.chats.push(chat);
 
-        let (text, _) = app.encode_composer_mentions("123@g.us", "oi @todos @all".into());
+        let (text, _) = app.encode_composer_mentions("123@g.us", "oi @الجميع @all".into());
 
-        assert_eq!(text, "oi @todos @all");
+        assert_eq!(text, "oi @الجميع @all");
     }
 
     #[test]
     fn everyone_is_offered_only_when_the_group_allows_it() {
         let mut app = app();
-        app.locale = Locale::PortugueseBrazil;
+        app.locale = Locale::Arabic;
         let small = group_chat(3);
-        let offered = app.mention_candidates(&small, "to");
+        let offered = app.mention_candidates(&small, "الج");
         assert_eq!(offered[0].0, crate::mentions::ALL_ID);
         assert!(
             app.mention_candidates(&small, "mira")
@@ -29069,12 +29084,12 @@ mod name_tests {
     }
 
     /// What we ourselves are called reads in the interface's language, as the
-    /// rest of the list does: Dutch reads "Jij" where it read "You" (#1150).
+    /// rest of the list does: Arabic reads "أنت" where it read "You" (#1150).
     #[test]
     fn our_own_name_reads_in_the_interface_language() {
         let mut app = app();
         let me = app.me.clone().expect("the account's own id");
-        app.locale = crate::i18n::Locale::Dutch;
+        app.locale = crate::i18n::Locale::Arabic;
         let you = crate::i18n::gettext(app.locale, "You");
         assert_ne!(you, "You", "the catalog translates the name");
         assert_eq!(app.display_name_or(&me, None), you);

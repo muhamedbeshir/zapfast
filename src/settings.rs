@@ -435,6 +435,7 @@ pub struct Settings {
     /// clicks land below where they are drawn (Spotifast #348, #554).
     pub custom_titlebar: bool,
     /// Interface language. `None` follows the operating system's locale.
+    #[serde(deserialize_with = "crate::i18n::read_choice")]
     pub interface_language: Option<crate::i18n::Locale>,
     /// Filename of the selected local JSON palette.
     pub custom_theme: Option<String>,
@@ -1522,7 +1523,7 @@ mod tests {
             enter_sends: false,
             voice_speed: 1.5,
             pause_other_media: false,
-            interface_language: Some(crate::i18n::Locale::German),
+            interface_language: Some(crate::i18n::Locale::Arabic),
             message_sound: NotificationSound::None,
             mention_sound: NotificationSound::Custom("/sounds/ding.wav".into()),
             group_sounds: false,
@@ -1533,7 +1534,7 @@ mod tests {
         assert!(
             std::fs::read_to_string(&path)
                 .expect("reads")
-                .contains(r#""interface_language": "de""#),
+                .contains(r#""interface_language": "ar""#),
             "the language keeps its stable serde name"
         );
         let _ = std::fs::remove_dir_all(dir);

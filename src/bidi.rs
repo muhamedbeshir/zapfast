@@ -26,6 +26,35 @@ pub use fastframe_ui::bidi::{
     base_rtl, char_bounds, char_bounds_by_row, layout_field, layout_job, message_rtl,
 };
 
+/// Whether `text` sits at the trailing end of the row a view lays it out in,
+/// for a field or a body aligned by the direction of what it says. The window
+/// is flipped after it is laid out in Arabic ([`crate::ui::mirror`]), so
+/// there Arabic leads and English trails. An empty field shows its hint,
+/// which reads the interface's way, and so do digits alone.
+pub fn trails(text: &str) -> bool {
+    let strong_ltr =
+        |c: char| CodePointMapData::<BidiClass>::new().get(c) == BidiClass::LeftToRight;
+    text.chars().any(|c| is_strong_rtl(c) || strong_ltr(c))
+        && base_rtl(text) != crate::ui::mirror::mirrored()
+}
+
+/// [`trails`] for a message body, whose side WhatsApp takes from its first
+/// strong letter.
+pub fn message_trails(text: &str) -> bool {
+    message_rtl(text) != crate::ui::mirror::mirrored()
+}
+
+/// Words drawn on their own ahead of others in the same row, such as the
+/// "Ada: " before a message: in Arabic a name in Latin letters still leads
+/// from the right, with its colon after it.
+pub fn lead_in(text: &str) -> std::borrow::Cow<'_, str> {
+    if crate::ui::mirror::mirrored() {
+        std::borrow::Cow::Owned(format!("\u{200F}{text}"))
+    } else {
+        std::borrow::Cow::Borrowed(text)
+    }
+}
+
 /// Lays out editor text without changing the logical buffer.
 ///
 /// Emoji stay in the text so character offsets match the buffer. The returned

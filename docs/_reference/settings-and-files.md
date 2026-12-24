@@ -147,7 +147,11 @@ name or description, in the interface language or in English.
 - **Language**: the interface language, or **Auto** to follow the system.
   English and Arabic are available. Auto picks Arabic on an Arabic system and
   English on any other, and so does a language an earlier version offered.
-  Message contents, names, and logs are never translated.
+  Message contents, names, and logs are never translated. In Arabic the whole
+  window reads from right to left: the rail and chat list are on the right,
+  your messages on the left, and the left and right arrow keys follow what is
+  on screen. Pictures and English text are not flipped. ZapFast carries Noto
+  Sans Arabic for computers whose interface font has no Arabic of its own.
 - **Custom title bar** (Windows and Linux, off by default): ZapFast draws
   its own title bar instead of the desktop's. The window buttons sit in the
   top corner of whichever pane is there (the open chat's header, the info

@@ -131,7 +131,7 @@ is ZapFast's sibling. Both are built on
 
 ZapFast uses [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust),
 [egui](https://www.egui.rs), [fastframe](https://fastframe.dev), the
-[Inter](https://rsms.me/inter/) typeface and Noto Color Emoji (OFL), and
+[Inter](https://rsms.me/inter/) typeface, Noto Sans Arabic and Noto Color Emoji (OFL), and
 [Lucide](https://lucide.dev) icons (ISC), also used for the chat wallpaper
 doodles. The notification sounds are [Pidgin](https://pidgin.im)'s, under the
 GPL-2.0 (see `assets/sounds/`).

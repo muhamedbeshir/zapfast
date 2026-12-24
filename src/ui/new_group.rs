@@ -414,7 +414,7 @@ fn naming_details(app: &mut App, ui: &mut egui::Ui, draft: &Draft) -> bool {
         crate::bidi::layout_field(ui, text.as_str(), &format)
     };
     let mut name = draft.name.clone();
-    let align = if crate::bidi::base_rtl(&name) {
+    let align = if crate::bidi::trails(&name) {
         Align::RIGHT
     } else {
         Align::LEFT

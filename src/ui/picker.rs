@@ -723,7 +723,14 @@ fn emoji_grid(
             .into_iter()
             .find(|key| take_plain_key(ui, *key))
         })
-        .flatten();
+        .flatten()
+        // The grid is flipped, and the field it is searched from keeps the
+        // arrows as they are.
+        .map(|key| match key {
+            Key::ArrowLeft if super::mirror::mirrored() => Key::ArrowRight,
+            Key::ArrowRight if super::mirror::mirrored() => Key::ArrowLeft,
+            key => key,
+        });
     let submit = search_active && take_plain_key(ui, Key::Enter);
     let mut search = app.picker_search.clone();
     let search_hint = gettext(app.locale, "Search emoji");

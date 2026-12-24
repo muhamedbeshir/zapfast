@@ -343,7 +343,7 @@ fn entry_row(app: &mut App, ui: &mut egui::Ui, entry: Entry<'_>) -> egui::Respon
         );
         line_right -= width + 6.0;
     } else if entry.chevron {
-        Icon::ChevronRight.image(palette.dim, 14.0).paint_at(
+        theme::directed(Icon::ChevronRight, palette.dim, 14.0).paint_at(
             ui,
             Rect::from_center_size(pos2(line_right - 7.0, line_y + 8.0), Vec2::splat(14.0)),
         );

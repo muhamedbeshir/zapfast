@@ -762,8 +762,12 @@ status privacy setting names: all contacts, only some, or everyone but some.
 A restricted audience that resolves to nobody refuses the post rather than
 sending it wider. If your phone has not sent its status privacy setting to
 this computer yet, or it excludes someone this computer cannot match to a
-contact yet, posting says so rather than guessing who may see it. Replying to
-a status is not supported yet.
+contact yet, posting says so rather than guessing who may see it.
+
+Under someone else's post, type in **Reply** and press Enter. Your answer goes
+to them as a message in your chat with them, quoting the post, as from the
+phone. Clicking that quote opens the post again while it is live. A reply that
+could not be sent returns to the field under its post.
 
 ## Copying
 

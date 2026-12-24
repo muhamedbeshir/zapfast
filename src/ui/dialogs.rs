@@ -1468,6 +1468,22 @@ fn sticker_pack(app: &mut App, ui: &mut egui::Ui) {
 /// Height of the sticker maker's picture area.
 const MAKER_VIEW: f32 = 300.0;
 
+/// Where a view lays out the square a sticker keeps of `picture`, which a
+/// mirrored window moves without flipping.
+fn crop_rect(crop: &crate::model::StickerCrop, picture: egui::Rect, scale: f32) -> egui::Rect {
+    let side = crop.side as f32 * scale;
+    let along = crop.x as f32 * scale;
+    let left = if super::mirror::mirrored() {
+        picture.right() - along - side
+    } else {
+        picture.left() + along
+    };
+    egui::Rect::from_min_size(
+        pos2(left, picture.top() + crop.y as f32 * scale),
+        egui::Vec2::splat(side),
+    )
+}
+
 /// Crops a chosen picture into a sticker: drag the square to move it, use the
 /// slider to size it, and tag it with emojis before adding or sending it.
 fn sticker_maker(app: &mut App, ui: &mut egui::Ui) {
@@ -1487,8 +1503,14 @@ fn sticker_maker(app: &mut App, ui: &mut egui::Ui) {
     );
     if response.dragged() && scale > 0.0 {
         let delta = response.drag_delta() / scale;
+        // The picture keeps its left and right in a mirrored window.
+        let right = if super::mirror::mirrored() {
+            -delta.x
+        } else {
+            delta.x
+        };
         draft.crop = draft.crop.moved(
-            delta.x.round() as i64,
+            right.round() as i64,
             delta.y.round() as i64,
             draft.width,
             draft.height,
@@ -1500,10 +1522,7 @@ fn sticker_maker(app: &mut App, ui: &mut egui::Ui) {
         super::widgets::file_image(ui, &draft.source)
             .fit_to_exact_size(picture.size())
             .paint_at(ui, picture);
-        let crop = egui::Rect::from_min_size(
-            picture.min + vec2(draft.crop.x as f32, draft.crop.y as f32) * scale,
-            egui::Vec2::splat(draft.crop.side as f32 * scale),
-        );
+        let crop = crop_rect(&draft.crop, picture, scale);
         // Dim what the sticker leaves out.
         let shade = palette.shadow.gamma_multiply(1.6);
         for outside in [
@@ -2167,12 +2186,12 @@ fn new_contact(app: &mut App, ui: &mut egui::Ui) {
             let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, _: f32| {
                 crate::bidi::layout_field(ui, text.as_str(), &format)
             };
-            let first_align = if crate::bidi::base_rtl(&app.new_contact_name) {
+            let first_align = if crate::bidi::trails(&app.new_contact_name) {
                 Align::RIGHT
             } else {
                 Align::LEFT
             };
-            let last_align = if crate::bidi::base_rtl(&app.new_contact_last) {
+            let last_align = if crate::bidi::trails(&app.new_contact_last) {
                 Align::RIGHT
             } else {
                 Align::LEFT
@@ -2394,6 +2413,29 @@ mod tests {
         )
         .0;
         (root, app)
+    }
+
+    /// The square kept from the left of a picture is drawn over its left in
+    /// a mirrored window too, where the picture moves but is not flipped.
+    #[test]
+    fn a_sticker_keeps_the_side_of_the_picture_it_shows() {
+        use crate::ui::mirror;
+        let at = |left: f32, top: f32| egui::pos2(left, top);
+        let picture = egui::Rect::from_min_size(at(50.0, 20.0), egui::vec2(200.0, 100.0));
+        let crop = crate::model::StickerCrop {
+            x: 10,
+            y: 5,
+            side: 40,
+        };
+        for on in [false, true] {
+            mirror::set(on);
+            let shown = mirror::laid_out(1000.0, super::crop_rect(&crop, picture, 1.0));
+            let around = mirror::laid_out(1000.0, picture);
+            assert_eq!(shown.left() - around.left(), 10.0, "mirrored: {on}");
+            assert_eq!(shown.top() - around.top(), 5.0);
+            assert_eq!(shown.size(), egui::vec2(40.0, 40.0));
+        }
+        mirror::set(false);
     }
 
     #[test]

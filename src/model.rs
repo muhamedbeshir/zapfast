@@ -59,7 +59,12 @@ impl From<&str> for AccountId {
     }
 }
 
-/// A composer quote, optionally from a different chat (a private group reply).
+/// The chat WhatsApp files status updates under. A reply to one is a message
+/// to its poster that quotes a message of this chat.
+pub const STATUS_CHAT: &str = "status@broadcast";
+
+/// A composer quote, optionally from a different chat (a private group reply,
+/// or a status update's).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReplyTarget {
     pub id: String,
@@ -3194,6 +3199,16 @@ pub enum Action {
     /// Restricts the in-chat search to a local calendar day.
     SetChatSearchDay(Option<jiff::civil::Date>),
     CloseChat,
+    /// Answers someone's status update with a message to them that quotes it.
+    ReplyToStatus {
+        id: String,
+        sender: ChatId,
+        text: String,
+    },
+    /// Shows the status update a message quotes, while it lasts.
+    OpenQuotedStatus {
+        id: String,
+    },
     SendText {
         chat: ChatId,
         text: String,

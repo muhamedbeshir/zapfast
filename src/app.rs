@@ -2966,6 +2966,10 @@ impl App {
         // builder's request is enough.
         self.pending_maximize = (!cfg!(target_os = "macos") && self.settings.window_maximized)
             .then(|| PendingMaximize::new(Instant::now()));
+        // The pointer is turned to where views lay things out before any
+        // other plugin reads it, and the frame is flipped after all of them.
+        let (mirror_input, mirror_output) = crate::ui::mirror::plugins();
+        ctx.add_plugin(mirror_input);
         // Register transcript copy formatting once per egui context.
         ctx.add_plugin(crate::transcript::CopyAnnotator {
             rows: std::sync::Arc::clone(&self.copy_rows),
@@ -2984,7 +2988,9 @@ impl App {
         ));
         // Colour emoji in labels, menus, tooltips and text fields; message
         // bodies paint their own over placeholders, which it leaves alone.
+        ctx.add_plugin(crate::ui::mirror::ReorderLabels::default());
         ctx.add_plugin(crate::emoji::plugin());
+        ctx.add_plugin(mirror_output);
         crate::theme::set_font(ctx, self.settings.font);
         crate::theme::install(ctx);
         // Zoom stays in the settings, so egui must not change it behind the
@@ -3186,7 +3192,7 @@ impl App {
     }
 
     /// The id of the status the viewer shows, if any.
-    fn shown_status_id(&self) -> Option<String> {
+    pub(crate) fn shown_status_id(&self) -> Option<String> {
         let run = self.shown_run()?;
         let index = self.status_index.min(run.len() - 1);
         run.get(index).map(|status| status.id.clone())
@@ -4462,6 +4468,9 @@ impl App {
                 let shown = self.shown_status_id();
                 self.statuses = statuses;
                 self.statuses_loaded = true;
+                let mut replies = std::mem::take(&mut self.status_replies);
+                replies.retain(|id, _| self.statuses.iter().any(|status| status.id == *id));
+                self.status_replies = replies;
                 if let Some(id) = shown
                     && let Some(position) = self
                         .shown_run()
@@ -6007,6 +6016,7 @@ impl App {
                 self.status_viewer = None;
                 self.status_index = 0;
                 self.status_videos_asked.clear();
+                self.status_replies.clear();
                 self.status_composing = false;
                 self.status_text.clear();
                 self.status_image = None;
@@ -6620,6 +6630,25 @@ impl App {
         unsent: Unsent,
         reason: Refusal,
     ) {
+        // A refused answer to a status update goes back under its post.
+        if let (Some(target), Unsent::Text(text)) = (&quoting, &unsent)
+            && target.chat.as_deref() == Some(crate::model::STATUS_CHAT)
+        {
+            let draft = self.status_replies.entry(target.id.clone()).or_default();
+            if draft.is_empty() {
+                draft.clone_from(text);
+            }
+            let message = match reason {
+                Refusal::QuoteUnavailable => crate::i18n::gettext(
+                    self.locale,
+                    "Not sent: this status is no longer available",
+                )
+                .into_owned(),
+                other => self.refusal_message(other),
+            };
+            self.toast_error(message);
+            return;
+        }
         // A private reply quotes another chat, so its recovery needs the
         // destination chat to still exist.
         if quoting.as_ref().is_some_and(|target| target.chat.is_some())
@@ -6706,7 +6735,13 @@ impl App {
             }
             Unsent::Sticker | Unsent::Gif => {}
         }
-        let message = match reason {
+        let message = self.refusal_message(reason);
+        self.toast_error(message);
+    }
+
+    /// Why a message was not sent, in the interface's language.
+    fn refusal_message(&self, reason: Refusal) -> String {
+        match reason {
             Refusal::Blocked => {
                 crate::i18n::gettext(self.locale, "Unblock this contact to send messages.")
             }
@@ -6722,8 +6757,8 @@ impl App {
                 self.locale,
                 "Not sent: view-once mode is available for one photo at a time.",
             ),
-        };
-        self.toast_error(message.into_owned());
+        }
+        .into_owned()
     }
 
     /// Returns refused attachments to the live composer or their owning account's chat draft.
@@ -8380,6 +8415,7 @@ impl App {
         }
         let destination = match &action {
             Action::SendText { chat, .. }
+            | Action::ReplyToStatus { sender: chat, .. }
             | Action::SendLocation { chat, .. }
             | Action::ReplyInteractive { chat, .. }
             | Action::CreatePoll { chat, .. }
@@ -8541,6 +8577,53 @@ impl App {
                 self.status_index = 0;
             }
             Action::CloseStatusViewer => self.status_viewer = None,
+            Action::ReplyToStatus { id, sender, text } => {
+                let text = text.trim().to_owned();
+                // Only a post still here can be quoted, and only its poster
+                // is answered.
+                if !text.is_empty()
+                    && self
+                        .statuses
+                        .iter()
+                        .any(|status| status.id == id && status.sender == sender && !status.from_me)
+                {
+                    self.status_replies.remove(&id);
+                    self.backend.send(Command::SendText {
+                        chat: sender,
+                        text,
+                        quoting: Some(crate::model::ReplyTarget {
+                            id,
+                            chat: Some(crate::model::STATUS_CHAT.to_owned()),
+                        }),
+                        mentions: Vec::new(),
+                        preview: None,
+                    });
+                }
+            }
+            Action::OpenQuotedStatus { id } => {
+                // Ours are listed under our own name, wherever the quote is.
+                let sender = self
+                    .statuses
+                    .iter()
+                    .find(|status| status.id == id)
+                    .map(|status| status.sender.clone());
+                match sender {
+                    Some(sender) => {
+                        self.apply(Action::Open(Page::Updates), ctx);
+                        self.apply(Action::OpenStatusSender(sender), ctx);
+                        if let Some(position) = self
+                            .shown_run()
+                            .and_then(|run| run.iter().position(|status| status.id == id))
+                        {
+                            self.status_index = position;
+                        }
+                    }
+                    None => self.toast(
+                        crate::i18n::gettext(self.locale, "This status is no longer available")
+                            .into_owned(),
+                    ),
+                }
+            }
             Action::NextStatus => {
                 let last = self.shown_run().map_or(0, |run| run.len() - 1);
                 self.status_index = (self.status_index + 1).min(last);
@@ -29715,6 +29798,71 @@ mod name_tests {
         app.apply_backend_event(Event::StatusPosted { attempt: 2 }, true);
         assert!(app.status_text.is_empty());
         assert!(!app.status_composing);
+    }
+
+    /// An answer to a status goes to its poster and quotes the post; one that
+    /// could not go comes back under it, and ours is never answered.
+    #[test]
+    fn a_refused_status_reply_returns_to_its_post() {
+        let mut app = app();
+        let (backend, mut commands) = Backend::recording();
+        app.backend = backend;
+        let ctx = egui::Context::default();
+        let post = |id: &str, from_me: bool| crate::model::StatusUpdate {
+            id: id.into(),
+            sender: "1@s.whatsapp.net".into(),
+            sender_name: None,
+            timestamp: crate::util::now() - 60,
+            from_me,
+            content: Content::text("hello"),
+            background: None,
+            viewed: true,
+            download_failed: false,
+        };
+        app.statuses = vec![post("theirs", false), post("ours", true)];
+        let answer = |id: &str| Action::ReplyToStatus {
+            id: id.into(),
+            sender: "1@s.whatsapp.net".into(),
+            text: " Lovely ".into(),
+        };
+        app.apply(answer("ours"), &ctx);
+        app.apply(answer("gone"), &ctx);
+        assert!(commands.try_recv().is_err());
+        app.apply(answer("theirs"), &ctx);
+        let Ok(Command::SendText {
+            chat,
+            text,
+            quoting,
+            ..
+        }) = commands.try_recv()
+        else {
+            panic!("the answer is sent");
+        };
+        assert_eq!(
+            (chat.as_str(), text.as_str()),
+            ("1@s.whatsapp.net", "Lovely")
+        );
+        // The chat need not exist here yet, and its composer stays as it is.
+        app.send_refused(
+            chat.clone(),
+            quoting.clone(),
+            Unsent::Text(text),
+            Refusal::Offline,
+        );
+        assert_eq!(app.status_replies["theirs"], "Lovely");
+        assert!(app.reply_to.is_none());
+        // Something typed since is kept.
+        app.status_replies.insert("theirs".into(), "Newer".into());
+        app.send_refused(
+            chat,
+            quoting,
+            Unsent::Text("Lovely".into()),
+            Refusal::QuoteUnavailable,
+        );
+        assert_eq!(app.status_replies["theirs"], "Newer");
+        // The draft goes with its post.
+        app.apply_backend_event(Event::Statuses(vec![post("ours", true)]), true);
+        assert!(app.status_replies.is_empty());
     }
 
     /// The viewer marks what it shows as seen only while the person sees it:

@@ -429,6 +429,14 @@ msgid "Not sent: the message you’re replying to isn’t available on this comp
 msgstr "لم تُرسل: الرسالة التي ترد عليها غير متاحة على هذا الكمبيوتر. ألغِ الرد للإرسال دون اقتباس."
 
 #: src/app.rs
+msgid "Not sent: this status is no longer available"
+msgstr "لم تُرسل: هذه الحالة لم تعد متاحة"
+
+#: src/app.rs
+msgid "This status is no longer available"
+msgstr "هذه الحالة لم تعد متاحة"
+
+#: src/app.rs
 msgid "Not sent: view-once mode is available for one photo at a time."
 msgstr "لم تُرسل: وضع العرض مرة واحدة متاح لصورة واحدة في كل مرة."
 
@@ -1736,7 +1744,7 @@ msgstr "تعذّر بدء ZapFast."
 #: src/main.rs
 #, rust-format
 msgid "{summary}\n\nDetails: {details}\n\nThe log may say more: {log}"
-msgstr "{summary}\n\nالتفاصيل: {details}\n\nقد يحتوي السجل على المزيد: {log}"
+msgstr "‏{summary}\n\nالتفاصيل: {details}\n\nقد يحتوي السجل على المزيد: {log}"
 
 #: src/mentions.rs
 msgctxt "mention"
@@ -2626,12 +2634,12 @@ msgstr "جهات الاتصال"
 #: src/ui/chats.rs src/ui/conversation.rs
 #, rust-format
 msgid "{name} is recording audio…"
-msgstr "{name} يسجّل مقطعًا صوتيًا…"
+msgstr "‏{name} يسجّل مقطعًا صوتيًا…"
 
 #: src/ui/chats.rs src/ui/conversation.rs
 #, rust-format
 msgid "{name} is typing…"
-msgstr "{name} يكتب…"
+msgstr "‏{name} يكتب…"
 
 #: src/ui/chats.rs src/ui/conversation.rs
 msgid "recording audio…"
@@ -2916,12 +2924,12 @@ msgstr "المجتمع: {name}"
 #: src/ui/conversation.rs
 #, rust-format
 msgid "{names} and {last} are recording audio…"
-msgstr "{names} و{last} يسجّلون مقطعًا صوتيًا…"
+msgstr "‏{names} و{last} يسجّلون مقطعًا صوتيًا…"
 
 #: src/ui/conversation.rs
 #, rust-format
 msgid "{names} and {last} are typing…"
-msgstr "{names} و{last} يكتبون…"
+msgstr "‏{names} و{last} يكتبون…"
 
 #: src/ui/conversation.rs
 msgid "You blocked this contact"
@@ -3002,11 +3010,11 @@ msgstr "تسجيل رسالة صوتية"
 
 #: src/ui/conversation.rs
 msgid "Enter sends · Shift+Enter for a new line · *bold* _italic_ ~strike~ · Ctrl+V pastes a picture"
-msgstr "Enter للإرسال · Shift+Enter لسطر جديد · Ctrl+V للصق صورة‎ · ‎*غامق* _مائل_ ~يتوسطه خط~"
+msgstr "‏Enter للإرسال · Shift+Enter لسطر جديد · Ctrl+V للصق صورة · *غامق* _مائل_ ~يتوسطه خط~"
 
 #: src/ui/conversation.rs
 msgid "Ctrl+Enter sends · *bold* _italic_ ~strike~ · Ctrl+V pastes a picture"
-msgstr "Ctrl+Enter للإرسال · Ctrl+V للصق صورة‎ · ‎*غامق* _مائل_ ~يتوسطه خط~"
+msgstr "‏Ctrl+Enter للإرسال · Ctrl+V للصق صورة · *غامق* _مائل_ ~يتوسطه خط~"
 
 #: src/ui/conversation.rs
 msgid "Hide shortcut hints (bring them back from Keyboard shortcuts)"
@@ -3257,7 +3265,7 @@ msgstr "التفاعل بأي رمز تعبيري"
 #: src/ui/conversation.rs
 #, rust-format
 msgid "{option}, unavailable: {reason}"
-msgstr "{option}، غير متاح: {reason}"
+msgstr "‏{option}، غير متاح: {reason}"
 
 #: src/ui/conversation.rs
 #, rust-format
@@ -3374,7 +3382,7 @@ msgstr "فشل: {error}"
 #: src/ui/conversation.rs
 #, rust-format
 msgid "{error} · Click to retry."
-msgstr "{error} · انقر لإعادة المحاولة."
+msgstr "‏{error} · انقر لإعادة المحاولة."
 
 #: src/ui/conversation.rs
 msgid "Open card image"
@@ -3475,7 +3483,7 @@ msgstr "ملء النافذة"
 #: src/ui/conversation.rs
 #, rust-format
 msgid "{error}. Click to retry."
-msgstr "{error}. انقر لإعادة المحاولة."
+msgstr "‏{error}. انقر لإعادة المحاولة."
 
 #: src/ui/conversation.rs
 msgid "Preparing playback speed"
@@ -5475,12 +5483,12 @@ msgstr "أمس في {time}"
 #: src/util.rs
 #, rust-format
 msgid "{weekday} at {time}"
-msgstr "{weekday} في {time}"
+msgstr "‏{weekday} في {time}"
 
 #: src/util.rs
 #, rust-format
 msgid "{date} at {time}"
-msgstr "{date} في {time}"
+msgstr "‏{date} في {time}"
 
 #: src/util.rs
 #, rust-format

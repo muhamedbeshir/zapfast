@@ -182,6 +182,35 @@ mod tests {
 
     /// A settings file naming a language earlier builds offered still opens,
     /// with everything else in it kept.
+    /// A translation that starts with a Latin word or a name put in later
+    /// still reads right to left, so it opens with a mark that says so. A
+    /// count leaves the rest to decide, and our own chat is a name.
+    #[test]
+    fn arabic_that_opens_in_latin_letters_says_which_way_it_reads() {
+        let catalog = include_str!("../assets/i18n/ar.po");
+        for line in catalog.lines().filter(|line| line.starts_with("msgstr \"")) {
+            let Some(text) = line
+                .split_once('"')
+                .and_then(|(_, text)| text.strip_suffix('"'))
+            else {
+                continue;
+            };
+            let counts = ["{count}", "{received}", "{seconds}", "{minutes}", "{hours}"];
+            if counts.iter().any(|count| text.starts_with(count)) || text == "{name} (أنت)" {
+                continue;
+            }
+            let arabic = |c: char| crate::bidi::is_strong_rtl(c) && c.is_alphabetic();
+            let opens_in_latin = text
+                .chars()
+                .find(|c| *c == '{' || c.is_alphabetic() || matches!(c, '\u{200E}' | '\u{200F}'))
+                .is_some_and(|c| c == '{' || c.is_ascii_alphabetic());
+            assert!(
+                !(text.chars().any(arabic) && opens_in_latin),
+                "put U+200F first: {text}"
+            );
+        }
+    }
+
     #[test]
     fn a_stored_language_without_a_catalog_follows_the_system() {
         for (stored, expected) in [

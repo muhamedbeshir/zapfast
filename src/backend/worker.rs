@@ -10991,6 +10991,9 @@ impl Worker {
         if id.is_empty() {
             return Err(unavailable);
         }
+        if source == crate::model::STATUS_CHAT {
+            return self.quoted_status(chat, id).map(Some);
+        }
         let row = self
             .archive
             .message(source, id)
@@ -11048,6 +11051,47 @@ impl Worker {
             summary: row.content.summary(),
         };
         Ok(Some((context, shown)))
+    }
+
+    /// The quote of someone's status update for a message to them. A post is
+    /// answered only in its poster's own chat, and only while it lasts.
+    fn quoted_status(&self, chat: &str, id: &str) -> Result<(wa::ContextInfo, Quoted), Refusal> {
+        let unavailable = Refusal::QuoteUnavailable;
+        let status = self
+            .archive
+            .status(id)
+            .map_err(|_| unavailable)?
+            .filter(|status| {
+                !status.from_me
+                    && status.timestamp + crate::model::STATUS_LIFE_SECS > crate::util::now()
+                    && self.canonical_str(&status.sender) == self.canonical_str(chat)
+            })
+            .ok_or(unavailable)?;
+        let raw = self
+            .archive
+            .status_raw(id)
+            .map_err(|_| unavailable)?
+            .ok_or(unavailable)?;
+        let original = wa::Message::decode_from_slice(&raw).map_err(|_| unavailable)?;
+        let sender = Self::jid_of(&status.sender).ok_or(unavailable)?;
+        let mut context = whatsapp_rust::wacore::proto_helpers::build_quote_context_with_info(
+            status.id.clone(),
+            &sender,
+            &Jid::status_broadcast(),
+            &sender,
+            &original,
+        );
+        silence_everyone(&mut context);
+        let shown = Quoted {
+            labelled: Some(status.content.labelled()),
+            chat: Some(crate::model::STATUS_CHAT.to_owned()),
+            mentions: Vec::new(),
+            id: status.id,
+            sender_name: status.sender_name.or_else(|| self.name_for(&status.sender)),
+            sender: status.sender,
+            summary: status.content.summary(),
+        };
+        Ok((context, shown))
     }
 
     /// The client, only while its connection is up. The handle outlives a
@@ -28052,6 +28096,64 @@ mod receipt_tests {
             worker.quote_target(PEER, Some(&target)).map(|_| ()),
             Err(Refusal::QuoteUnavailable)
         );
+    }
+
+    /// A reply to a status quotes the post from the status chat, in its
+    /// poster's own chat only, and only while the post lasts.
+    #[test]
+    fn a_status_reply_quotes_the_post() {
+        let (worker, _, _, _) = worker();
+        let mut post = crate::model::StatusUpdate {
+            id: "post".into(),
+            sender: PEER.into(),
+            sender_name: Some("Ada".into()),
+            timestamp: crate::util::now() - 60,
+            from_me: false,
+            content: Content::text("What a day"),
+            background: None,
+            viewed: true,
+            download_failed: false,
+        };
+        let raw = wa::Message::text("What a day").encode_to_vec();
+        let file = |post: &crate::model::StatusUpdate| {
+            worker.archive.put_status(post).unwrap();
+            worker.archive.set_status_raw(&post.id, &raw).unwrap();
+        };
+        file(&post);
+        let target = |id: &str| crate::model::ReplyTarget {
+            id: id.into(),
+            chat: Some(crate::model::STATUS_CHAT.into()),
+        };
+        let (context, shown) = worker
+            .quote_target(PEER, Some(&target("post")))
+            .unwrap()
+            .unwrap();
+        assert_eq!(context.remote_jid.as_deref(), Some("status@broadcast"));
+        assert_eq!(context.participant.as_deref(), Some(PEER));
+        assert_eq!(context.stanza_id.as_deref(), Some("post"));
+        assert_eq!(
+            context.quoted_message.as_option().unwrap().text_content(),
+            Some("What a day")
+        );
+        assert_eq!(shown.summary, "What a day");
+        let mut reply = wa::Message::text("Lovely");
+        attach_quote(&mut reply, Some((context, shown.clone()))).unwrap();
+        assert_eq!(worker.quoted_of(&reply).unwrap().chat, shown.chat);
+        let refused = |chat: &str, id: &str| {
+            worker.quote_target(chat, Some(&target(id))).map(|_| ())
+                == Err(Refusal::QuoteUnavailable)
+        };
+        assert!(refused("someone-else@s.whatsapp.net", "post"));
+        assert!(refused(PEER, "gone"));
+        post.id = "old".into();
+        post.timestamp -= crate::model::STATUS_LIFE_SECS;
+        file(&post);
+        assert!(refused(PEER, "old"));
+        post.id = "ours".into();
+        post.timestamp = crate::util::now();
+        post.from_me = true;
+        file(&post);
+        assert!(refused(PEER, "ours"));
     }
 
     /// Checks that each send command returns the original group source with its refused private reply.

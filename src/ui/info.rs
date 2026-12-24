@@ -475,7 +475,7 @@ fn identity(app: &mut App, ui: &mut egui::Ui, shown: &Shown, overlay: bool) {
                     let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, _: f32| {
                         crate::bidi::layout_field(ui, text.as_str(), &format)
                     };
-                    let align = if crate::bidi::base_rtl(buffer) {
+                    let align = if crate::bidi::trails(buffer) {
                         Align::RIGHT
                     } else {
                         Align::LEFT
@@ -2669,7 +2669,7 @@ fn group_name_field(app: &App, ui: &mut egui::Ui, draft: &mut String) -> Option<
         let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, _: f32| {
             crate::bidi::layout_field(ui, text.as_str(), &format)
         };
-        let align = if crate::bidi::base_rtl(draft) {
+        let align = if crate::bidi::trails(draft) {
             Align::RIGHT
         } else {
             Align::LEFT

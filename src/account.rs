@@ -174,6 +174,8 @@ pub struct Account {
     /// The video statuses already asked for when the viewer reached them,
     /// so a post drawn every frame asks once.
     pub status_videos_asked: std::collections::HashSet<String>,
+    /// Unsent replies to other people's status updates, by the post's id.
+    pub status_replies: std::collections::HashMap<String, String>,
     /// Whether the composer for a new status is open, with its text,
     /// background, and picked picture and caption.
     pub status_composing: bool,
@@ -344,6 +346,7 @@ impl Account {
             status_viewer: None,
             status_index: 0,
             status_videos_asked: std::collections::HashSet::new(),
+            status_replies: std::collections::HashMap::new(),
             status_composing: false,
             status_text: String::new(),
             status_background: crate::ui::updates::BACKGROUNDS[0],

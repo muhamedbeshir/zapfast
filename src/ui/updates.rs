@@ -508,10 +508,19 @@ fn viewer(app: &mut App, ui: &mut egui::Ui, sender: &str) {
     body(&palette, ui, |ui| {
         progress(ui, &palette, group.statuses.len(), index);
         ui.add_space(GAP);
-        let (card, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());
+        let room = if status.from_me { 0.0 } else { GAP + CONTROLS };
+        let size = vec2(
+            ui.available_width(),
+            (ui.available_height() - room).max(0.0),
+        );
+        let (card, _) = ui.allocate_exact_size(size, Sense::hover());
         ui.ctx()
             .data_mut(|data| data.insert_temp(card_rect_id(), card));
         post(app, ui, card, &status, &mut actions);
+        if !status.from_me {
+            ui.add_space(GAP);
+            reply(app, ui, &status, &mut actions);
+        }
         // Previous and Next ride on the card's edges, as on the phone.
         let arrow = |ui: &mut egui::Ui, center: egui::Pos2, icon: Icon, label: &str| {
             let rect = Rect::from_center_size(center, Vec2::splat(ARROW));
@@ -565,6 +574,99 @@ fn viewer(app: &mut App, ui: &mut egui::Ui, sender: &str) {
         }
     }
     app.actions.extend(actions);
+}
+
+/// Where the answer to a status update is typed.
+pub(crate) fn reply_id() -> egui::Id {
+    egui::Id::unique("status-reply")
+}
+
+/// The field under someone's post that answers it. The answer is a message
+/// to them that quotes the post, as from the phone. Enter sends it.
+fn reply(app: &mut App, ui: &mut egui::Ui, status: &StatusUpdate, actions: &mut Vec<Action>) {
+    let palette = app.palette;
+    let hint = gettext(app.locale, "Reply");
+    let mut text = app
+        .status_replies
+        .get(&status.id)
+        .cloned()
+        .unwrap_or_default();
+    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), CONTROLS), Sense::hover());
+    let field = Rect::from_min_max(row.min, pos2(row.right() - CONTROLS - GAP, row.bottom()));
+    ui.painter()
+        .rect_filled(field, field.height() / 2.0, palette.surface);
+    // The rest of the pill focuses the field too.
+    let pill = ui
+        .interact(field, reply_id().with("pill"), Sense::CLICK)
+        .on_hover_cursor(egui::CursorIcon::Text);
+    if pill.clicked() {
+        ui.memory_mut(|memory| memory.request_focus(reply_id()));
+    }
+    let format = egui::TextFormat::simple(theme::regular(14.0), palette.text);
+    let mut layouter = |ui: &egui::Ui, buffer: &dyn egui::TextBuffer, _: f32| {
+        crate::bidi::layout_field(ui, buffer.as_str(), &format)
+    };
+    let line = ui.fonts_mut(|fonts| fonts.row_height(&format.font_id));
+    let align = if crate::bidi::trails(&text) {
+        Align::RIGHT
+    } else {
+        Align::LEFT
+    };
+    let editor = ui.put(
+        Rect::from_center_size(field.center(), vec2(field.width() - 2.0 * PAD, line)),
+        egui::TextEdit::singleline(&mut text)
+            .id(reply_id())
+            .hint_text(
+                RichText::new(hint.as_ref())
+                    .color(palette.dim)
+                    .font(theme::regular(14.0)),
+            )
+            .font(theme::regular(14.0))
+            .text_color(palette.text)
+            .frame(Frame::NONE)
+            .margin(Margin::ZERO)
+            .align(egui::Align2([align, Align::TOP]))
+            .layouter(&mut layouter),
+    );
+    editor.widget_info(|| {
+        let mut info = egui::WidgetInfo::text_edit(ui.is_enabled(), "", &text, hint.as_ref());
+        info.label = Some(hint.as_ref().into());
+        info
+    });
+    let entered = editor.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
+    let mut button = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(Rect::from_min_max(
+                pos2(field.right() + GAP, row.top()),
+                row.max,
+            ))
+            .layout(Layout::centered_and_justified(egui::Direction::LeftToRight)),
+    );
+    let ready = !text.trim().is_empty();
+    let send = button
+        .add_enabled_ui(ready, |ui| {
+            theme::icon_button(
+                ui,
+                Icon::Send,
+                18.0,
+                palette.accent,
+                palette.accent,
+                gettext(app.locale, "Send").as_ref(),
+            )
+        })
+        .inner;
+    if ready && (entered || send.clicked()) {
+        actions.push(Action::ReplyToStatus {
+            id: status.id.clone(),
+            sender: status.sender.clone(),
+            text: text.clone(),
+        });
+    }
+    if text.is_empty() {
+        app.status_replies.remove(&status.id);
+    } else {
+        app.status_replies.insert(status.id.clone(), text);
+    }
 }
 
 /// The round buttons on a card's edges that step through a run.

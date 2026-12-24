@@ -1914,7 +1914,7 @@ fn composer(app: &mut App, ui: &mut egui::Ui, chat: &Chat, review_send: Option<b
                                     theme::regular(BODY_SIZE),
                                     palette.text,
                                 );
-                                let composer_rtl = crate::bidi::base_rtl(&app.composer);
+                                let composer_trails = crate::bidi::trails(&app.composer);
                                 let mut layouter = |ui: &egui::Ui,
                                                     text: &dyn egui::TextBuffer,
                                                     wrap: f32| {
@@ -1951,7 +1951,7 @@ fn composer(app: &mut App, ui: &mut egui::Ui, chat: &Chat, review_send: Option<b
                                     .text_color(palette.text)
                                     .desired_rows(1)
                                     .desired_width(f32::INFINITY)
-                                    .align(egui::Align2([if composer_rtl {
+                                    .align(egui::Align2([if composer_trails {
                                         Align::RIGHT
                                     } else {
                                         Align::LEFT
@@ -2290,8 +2290,8 @@ fn composer(app: &mut App, ui: &mut egui::Ui, chat: &Chat, review_send: Option<b
                     {
                         app.actions.push(Action::SetShortcutHints(false));
                     }
-                    theme::text(ui, &hint, theme::regular(11.0), palette.dim);
-                    // Open the shortcut list without consuming typed `?`.
+                    // Open the shortcut list without consuming typed `?`. It
+                    // keeps its place at the end, and the hint the rest.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if theme::icon_button(
                             ui,
@@ -2306,6 +2306,9 @@ fn composer(app: &mut App, ui: &mut egui::Ui, chat: &Chat, review_send: Option<b
                         {
                             app.actions.push(Action::ShowDialog(Dialog::Shortcuts));
                         }
+                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                            theme::text(ui, &hint, theme::regular(11.0), palette.dim);
+                        });
                     });
                 });
             }
@@ -8832,9 +8835,13 @@ pub(crate) fn copy_key_action(
 
 /// What clicking a quote does: the list moves to the replied message, which
 /// it brings into view, loading older history when needed. A private reply
-/// quotes a message of another chat, which opens at it.
+/// quotes a message of another chat, which opens at it, and an answer to a
+/// status update quotes the post, which opens while it lasts.
 pub(crate) fn quote_jump_action(quoted: &crate::model::Quoted) -> Action {
     match &quoted.chat {
+        Some(chat) if chat == crate::model::STATUS_CHAT => Action::OpenQuotedStatus {
+            id: quoted.id.clone(),
+        },
         Some(chat) => Action::OpenMessage {
             chat: chat.clone(),
             message: quoted.id.clone(),
@@ -10598,12 +10605,12 @@ fn rich_body(
         mention: palette.accent,
     };
     let laid = markup::layout(ui, text, &mentions, &style, width);
-    let rtl = crate::bidi::message_rtl(text);
+    let trails = crate::bidi::message_trails(text);
     let last_row = laid.galley.rows.last().map_or(0.0, |row| row.row.size.x);
-    // Right-aligned text ends at the block's edge. Like official WhatsApp,
+    // Trailing text ends at the block's edge. Like official WhatsApp,
     // only a single line keeps the time beside it; otherwise it gets a row.
     let single = laid.galley.rows.len() == 1 && span.is_none();
-    let inline = reserve.filter(|reserve| last_row + 8.0 + reserve <= width && (!rtl || single));
+    let inline = reserve.filter(|reserve| last_row + 8.0 + reserve <= width && (!trails || single));
     let size = laid.galley.size();
     let mut allocation = match inline {
         Some(reserve) => vec2(size.x.max(last_row + 8.0 + reserve), size.y),
@@ -10730,7 +10737,7 @@ fn rich_body(
             .ctx()
             .plugin_opt::<egui::text_selection::LabelSelectionState>()
             .is_some_and(|plugin| plugin.lock().has_selection());
-    let origin = if rtl && inline.is_none() {
+    let origin = if trails && inline.is_none() {
         pos2(rect.right() - size.x, rect.top())
     } else {
         rect.min

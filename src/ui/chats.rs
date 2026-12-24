@@ -1691,7 +1691,7 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, hit: &Message) {
             let first = app.short_name(&hit.sender, &sender);
             let who = widgets::line(
                 ui,
-                &format!("{first}: "),
+                &crate::bidi::lead_in(&format!("{first}: ")),
                 theme::regular(13.0),
                 palette.dim,
                 (right - x) * 0.5,
@@ -1998,7 +1998,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
                 prefix = format!("{first}: ");
                 let sender = widgets::line(
                     ui,
-                    &prefix,
+                    &crate::bidi::lead_in(&prefix),
                     theme::regular(13.0),
                     preview_color,
                     (badge_right - x) * 0.5,

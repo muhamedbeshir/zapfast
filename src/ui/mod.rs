@@ -24,6 +24,7 @@ pub mod login;
 pub mod look;
 pub mod menu;
 pub mod message_info;
+pub mod mirror;
 pub mod new_group;
 pub(crate) mod overlay;
 pub mod pane;
@@ -45,6 +46,14 @@ use crate::model::{Action, Page, SidebarDisplayMode, ToastKind};
 use crate::theme::{self, Icon};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
+    // Arabic reads right to left, and so does the window around it. A picture
+    // is no text: the viewer and the editor that fill the window with one keep
+    // its left and right, or a crop would take the other side of it.
+    mirror::set(
+        app.locale == crate::i18n::Locale::Arabic
+            && app.image_preview.is_none()
+            && app.picture_edit.is_none(),
+    );
     let ctx = ui.ctx().clone();
     let ctx = &ctx;
     track_keyboard_focus(ctx);

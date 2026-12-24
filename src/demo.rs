@@ -12729,13 +12729,110 @@ mod tests {
             assert_eq!(left, right, "{page}");
             assert!(left > 0.0, "{page}");
             let below = 780.0 - card.bottom();
-            if page == "updates-composer" {
-                // The composer's controls sit between the card and the edge.
-                assert!(below > left, "{page}");
-            } else {
-                assert_eq!(below, left, "{page}");
-            }
+            // The composer's controls, or the field that answers a post,
+            // sit between the card and the edge.
+            assert_eq!(below, left + 48.0, "{page}");
         }
+    }
+
+    /// In Arabic the list is at the right of the window, and a row there opens
+    /// its chat when pressed on its name or beside it.
+    #[test]
+    fn an_arabic_window_reads_and_is_pressed_from_the_right() {
+        use crate::ui::mirror;
+        let mut app = app();
+        let ctx = egui::Context::default();
+        app.attach(&ctx);
+        apply_flags(&mut app, Some("chat"));
+        app.locale = crate::i18n::Locale::Arabic;
+        for _ in 0..3 {
+            render(&mut app, &ctx);
+        }
+        let row_of = |id: &str| {
+            ctx.data(|data| data.get_temp::<egui::Rect>(crate::ui::chats::chat_row_id(id)))
+        };
+        let ids: Vec<_> = sample_ids()
+            .into_iter()
+            .filter(|id| row_of(id).is_some())
+            .collect();
+        for (id, from_the_right) in [(ids[2], 90.0), (ids[1], 20.0), (ids[3], 200.0)] {
+            let laid = row_of(id).expect("the row");
+            let row = mirror::laid_out(1180.0, laid);
+            assert!(row.left() > 590.0, "the list is at the right: {row:?}");
+            press_at(
+                &mut app,
+                &ctx,
+                egui::pos2(row.right() - from_the_right, row.center().y - 8.0),
+            );
+            render(&mut app, &ctx);
+            assert_eq!(app.open_chat.as_deref(), Some(id));
+        }
+        mirror::set(false);
+    }
+
+    /// Someone's post is answered from the field under it: Enter sends the
+    /// answer to them, quoting the post, and ours has no such field.
+    #[test]
+    fn a_status_is_answered_under_its_post() {
+        use crate::backend::Command;
+        for locale in crate::i18n::Locale::ALL {
+            let mut app = app();
+            app.locale = locale;
+            app.backend.record_demo_commands();
+            let ctx = egui::Context::default();
+            app.attach(&ctx);
+            apply_flags(&mut app, Some("updates-viewer"));
+            app.locale = locale;
+            render(&mut app, &ctx);
+            let shown = app.shown_status_id().expect("a post is shown");
+            let post = app
+                .statuses
+                .iter()
+                .find(|status| status.id == shown)
+                .cloned()
+                .unwrap();
+            ctx.memory_mut(|memory| memory.request_focus(crate::ui::updates::reply_id()));
+            render(&mut app, &ctx);
+            frame_sized(
+                &mut app,
+                &ctx,
+                780.0,
+                vec![egui::Event::Text("جميل".into())],
+            );
+            assert_eq!(app.status_replies.get(&post.id).unwrap(), "جميل");
+            let key = |pressed| egui::Event::Key {
+                key: egui::Key::Enter,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame_sized(&mut app, &ctx, 780.0, vec![key(true), key(false)]);
+            let answers: Vec<_> = app
+                .backend
+                .take_demo_commands()
+                .iter()
+                .filter_map(|command| match command {
+                    Command::SendText {
+                        chat,
+                        text,
+                        quoting,
+                        ..
+                    } => Some((chat.clone(), text.clone(), quoting.clone().unwrap())),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(answers.len(), 1);
+            assert_eq!(answers[0].0, post.sender);
+            assert_eq!(answers[0].1, "جميل");
+            assert_eq!(answers[0].2.id, post.id);
+            assert_eq!(
+                answers[0].2.chat.as_deref(),
+                Some(crate::model::STATUS_CHAT)
+            );
+            assert!(app.status_replies.is_empty(), "the field is empty again");
+        }
+        crate::ui::mirror::set(false);
     }
 
     /// A downloaded video status starts playing in its card as soon as the
@@ -24794,6 +24891,9 @@ mod tests {
                         texts(&clipped.shape, &mut out);
                         out
                     });
+                    for (_, rect) in &mut drawn {
+                        *rect = crate::ui::mirror::laid_out(width, *rect);
+                    }
                 }
                 let find = |text: &str| {
                     drawn
@@ -24873,7 +24973,9 @@ mod tests {
                             .last()
                             .and_then(|row| row.glyphs.last())
                             .is_some_and(|glyph| glyph.chr == '…');
-                        out.push((text.galley.text(), text.pos, cut));
+                        let drawn = egui::Rect::from_min_size(text.pos, text.galley.size());
+                        let laid = crate::ui::mirror::laid_out(1180.0, drawn);
+                        out.push((text.galley.text(), laid.min, cut));
                     }
                     egui::Shape::Vec(shapes) => {
                         shapes.iter().for_each(|shape| texts(shape, out));
@@ -24893,10 +24995,10 @@ mod tests {
                 .copied()
                 .find(|(text, pos, _)| *text == delete.as_ref() && inside(*pos))
                 .expect("the menu lists Delete chat");
-            // The rows share one left edge, which the list under the menu does not.
+            // The rows share one leading edge, which the list under the menu does not.
             let rows: Vec<(&str, bool)> = drawn
                 .iter()
-                .filter(|(_, pos, _)| pos.x == edge.x && inside(*pos))
+                .filter(|(_, pos, _)| (pos.x - edge.x).abs() < 1.0 && inside(*pos))
                 .map(|(text, _, cut)| (*text, *cut))
                 .collect();
             assert!(

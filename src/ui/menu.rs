@@ -67,7 +67,7 @@ pub fn item_focusable(
         row = row.accessibility_label(accessible);
     }
     if let Some(icon) = icon {
-        row = row.icon(icon.image(Color32::WHITE, ICON));
+        row = row.icon(theme::directed(icon, Color32::WHITE, ICON));
     }
     let response = menu.add(row);
     theme::no_focus_ring_in_layer(menu.ui());
@@ -82,7 +82,7 @@ pub fn submenu<R>(
     add: impl FnOnce(&mut MenuUi<'_>) -> R,
 ) -> Option<R> {
     let shown = menu.submenu(
-        MenuItem::new(label).icon(icon.image(Color32::WHITE, ICON)),
+        MenuItem::new(label).icon(theme::directed(icon, Color32::WHITE, ICON)),
         add,
     );
     theme::no_focus_ring_in_layer(menu.ui());

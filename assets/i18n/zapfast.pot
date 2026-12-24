@@ -416,6 +416,14 @@ msgid "Not sent: the message you’re replying to isn’t available on this comp
 msgstr ""
 
 #: src/app.rs
+msgid "Not sent: this status is no longer available"
+msgstr ""
+
+#: src/app.rs
+msgid "This status is no longer available"
+msgstr ""
+
+#: src/app.rs
 msgid "Not sent: view-once mode is available for one photo at a time."
 msgstr ""
 

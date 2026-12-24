@@ -371,6 +371,10 @@ protocol. These notes are for coding agents and new contributors.
   a privacy id with no known number refuses the post. The viewer marks a
   post seen (`Action::MarkStatusViewed`) only while the person sees it, and
   its receipt follows the account's read-receipt setting and privacy.
+  An answer (`Action::ReplyToStatus`) is an ordinary `Command::SendText` to the
+  poster whose `ReplyTarget` names `model::STATUS_CHAT`; `quoted_status` quotes
+  the post only in its poster's chat, while it is live, and never one of ours.
+  Drafts live in `App::status_replies` by post, where a refusal returns them.
 - Poll creation, voting, and decryption use whatsapp-rust's `Client::polls()`.
   `backend/worker/polls.rs` retains the original creator identity and key in the
   encrypted archive; `archive/polls.rs` keeps each voter's latest timestamp and
@@ -409,6 +413,21 @@ protocol. These notes are for coding agents and new contributors.
   `omarchy_previous_templates`, so untouched installed copies are upgraded. Native packages ship optional hooks and templates, preserving
   existing per-user files. `reload-themes` uses the single-instance channel
   without opening a window.
+- In Arabic the whole window is mirrored by two egui plugins in
+  `src/ui/mirror.rs`, so views always lay out left to right and never ask.
+  `MirrorOutput` (registered last) flips the finished frame; `MirrorInput`
+  (registered first) flips the pointer back. Text and pictures move and are
+  never flipped: a line of text, and whatever is drawn within it (caret,
+  emoji), shifts as one, and the pointer over a line shifts with it, so letters
+  are hit where they are drawn. `ctx.data` rectangles stay in laid-out
+  coordinates, painted shapes and accessibility bounds are on screen. Align by
+  a text's direction with `bidi::trails`/`message_trails`, never `base_rtl`
+  alone; draw icons that point along a line with `theme::directed`; keep
+  macOS's lights in mind (`theme::caption_footprint` puts them at the headers'
+  end). Arabic translations opening in Latin letters or a name start with
+  U+200F. `ReorderLabels` puts plain egui labels in bidi order.
+  The image viewer and editor turn the mirror off while open, since a crop or
+  a zoom works on the picture's own left and right.
 - `src/theme.rs` owns colours, fonts, and icons; `src/ui/widgets.rs` the
   shared controls. New icons go in `assets/icons/` as 24px Lucide-style SVGs
   and in the `fastframe_icons::icons!` table; an icon fastframe-icons already

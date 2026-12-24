@@ -786,11 +786,47 @@ fn install_fonts(ctx: &egui::Context) {
     let primary = primary_font();
     let mut fonts = fastframe_fonts::FontSetup::default()
         .primary(primary)
+        .companion(
+            ARABIC,
+            std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+                "../assets/fonts/NotoSansArabic-Regular.ttf"
+            ))),
+        )
         .definitions();
+    add_arabic_bold(&mut fonts);
     add_tabular(&mut fonts);
     text_rendering().apply_to(&mut fonts);
     ctx.set_fonts(fonts);
     crate::markup::fonts_changed(ctx);
+}
+
+/// Noto Sans Arabic, bundled so Arabic reads the same wherever the interface
+/// font has none of its own.
+const ARABIC: &str = "zapfast-arabic";
+const ARABIC_BOLD: &str = "zapfast-arabic-bold";
+
+/// Gives the heavier weights the bundled Arabic's bold, in place of the
+/// regular every family starts with.
+fn add_arabic_bold(fonts: &mut egui::FontDefinitions) {
+    use fastframe_fonts::Weight;
+    fonts.font_data.insert(
+        ARABIC_BOLD.to_owned(),
+        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/NotoSansArabic-Bold.ttf"
+        ))),
+    );
+    for weight in [Weight::SemiBold, Weight::Bold] {
+        for name in fonts
+            .families
+            .get_mut(&weight.family())
+            .into_iter()
+            .flatten()
+        {
+            if name == ARABIC {
+                ARABIC_BOLD.clone_into(name);
+            }
+        }
+    }
 }
 
 /// Registers Inter at each weight as the [`tabular`] families, each falling
@@ -971,15 +1007,42 @@ fastframe_icons::icons! {
     }
 }
 
+/// `icon` facing the way the interface reads: one that points along a line
+/// (Back, Next, Send, Reply) points the other way in Arabic, and the rest
+/// stay as they are.
+pub fn directed(icon: Icon, tint: Color32, size: f32) -> egui::Image<'static> {
+    let image = icon.image(tint, size);
+    let points = matches!(
+        icon,
+        Icon::ArrowLeft
+            | Icon::ChevronLeft
+            | Icon::ChevronRight
+            | Icon::Forward
+            | Icon::ListChecks
+            | Icon::LogOut
+            | Icon::PanelLeft
+            | Icon::Reply
+            | Icon::Send
+    );
+    if points && crate::ui::mirror::mirrored() {
+        image.uv(egui::Rect::from_min_max(
+            egui::pos2(1.0, 0.0),
+            egui::pos2(0.0, 1.0),
+        ))
+    } else {
+        image
+    }
+}
+
 /// A static icon.
 pub fn icon(ui: &mut egui::Ui, icon: Icon, size: f32, color: Color32) -> Response {
-    ui.add(icon.image(color, size))
+    ui.add(directed(icon, color, size))
 }
 
 /// Paints a centered icon in `rect` without allocating space.
 pub fn paint_icon(ui: &egui::Ui, icon: Icon, rect: egui::Rect, size: f32, color: Color32) {
     let icon_rect = egui::Rect::from_center_size(rect.center(), Vec2::splat(size));
-    icon.image(color, size).paint_at(ui, icon_rect);
+    directed(icon, color, size).paint_at(ui, icon_rect);
 }
 
 /// The room an icon button keeps around its icon: one is this much wider
@@ -999,7 +1062,7 @@ pub fn icon_button(
 ) -> Response {
     let style = fastframe_ui::button_styles::FramelessIcon { color, hover };
     let response = ui.add(
-        fastframe_ui::Button::icon_only(icon.image(color, size))
+        fastframe_ui::Button::icon_only(directed(icon, color, size))
             .style(&style)
             .icon_size(size)
             // An icon-only button has no name of its own: the tooltip is
@@ -1029,7 +1092,7 @@ pub fn circle_button(
 ) -> Response {
     let icon_size = diameter * 0.46;
     let response = ui.add(
-        fastframe_ui::Button::icon_only(icon.image(icon_color, icon_size))
+        fastframe_ui::Button::icon_only(directed(icon, icon_color, icon_size))
             .height(diameter)
             .icon_size(icon_size)
             .colors(fastframe_ui::ButtonColors {
@@ -1135,7 +1198,7 @@ pub fn soft_button(
         .selected(active);
     if let Some(icon) = icon {
         button = button
-            .icon(icon.image(palette.text, SOFT_ICON))
+            .icon(directed(icon, palette.text, SOFT_ICON))
             .icon_size(SOFT_ICON);
     }
     let response = ui.add(button);
@@ -1424,7 +1487,10 @@ pub fn preview_macos(ctx: &egui::Context) {
 /// edge: the traffic lights on macOS, which do not scale with UI zoom, or the
 /// caption buttons ZapFast draws where the desktop puts them on the left.
 pub fn traffic_light_inset(ctx: &egui::Context) -> f32 {
-    if cfg!(target_os = "macos") {
+    if crate::ui::mirror::mirrored() && macos_chrome(ctx) {
+        // Drawn over the flipped window's end: see `caption_footprint`.
+        0.0
+    } else if cfg!(target_os = "macos") {
         fastframe_titlebar::footprint(ctx, TOP_BAR_HEIGHT).left
     } else if macos_chrome(ctx) && !ctx.input(|input| input.viewport().fullscreen.unwrap_or(false))
     {
@@ -1458,8 +1524,8 @@ pub fn chrome_in_headers(ctx: &egui::Context) -> bool {
 }
 
 /// The room the caption buttons ZapFast draws take at each end of the top
-/// edge, beside a header [`TOP_BAR_HEIGHT`] tall. Zero on macOS (the traffic
-/// lights are [`traffic_light_inset`]), under the desktop's own title bar,
+/// edge, beside a header [`TOP_BAR_HEIGHT`] tall. On macOS the traffic lights
+/// are [`traffic_light_inset`], except in Arabic. Zero under the desktop's own title bar,
 /// and in full screen.
 pub fn caption_footprint(ctx: &egui::Context) -> fastframe_titlebar::Footprint {
     #[cfg(any(test, feature = "demo"))]
@@ -1473,8 +1539,19 @@ pub fn caption_footprint(ctx: &egui::Context) -> fastframe_titlebar::Footprint {
             preview
         };
     }
-    if cfg!(target_os = "macos") {
-        return fastframe_titlebar::Footprint::default();
+    if macos_chrome(ctx) {
+        // macOS keeps its lights on the left whatever the interface reads,
+        // which in a flipped window is where the headers end.
+        let fullscreen = ctx.input(|input| input.viewport().fullscreen.unwrap_or(false));
+        return if crate::ui::mirror::mirrored() && !fullscreen {
+            fastframe_titlebar::Footprint {
+                left: 0.0,
+                right: fastframe_titlebar::TRAFFIC_LIGHTS_WIDTH / ctx.zoom_factor(),
+                height: TOP_BAR_HEIGHT,
+            }
+        } else {
+            fastframe_titlebar::Footprint::default()
+        };
     }
     fastframe_titlebar::footprint(ctx, TOP_BAR_HEIGHT)
 }
@@ -1506,6 +1583,28 @@ pub fn titlebar_inset(ctx: &egui::Context) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The bundled Arabic follows the interface face at every weight, bold
+    /// where the text is.
+    #[test]
+    fn arabic_has_a_bundled_face_at_every_weight() {
+        use fastframe_fonts::Weight;
+        let ctx = egui::Context::default();
+        install_fonts(&ctx);
+        let mut output = ctx.run_ui(egui::RawInput::default(), |_| {});
+        output.textures_delta.clear();
+        ctx.fonts(|fonts| {
+            let families = &fonts.definitions().families;
+            for (weight, wanted) in [
+                (Weight::Regular, ARABIC),
+                (Weight::Medium, ARABIC),
+                (Weight::SemiBold, ARABIC_BOLD),
+                (Weight::Bold, ARABIC_BOLD),
+            ] {
+                assert_eq!(families[&weight.family()][1], wanted, "{weight:?}");
+            }
+        });
+    }
 
     /// Timers count in Inter's tabular figures whatever face draws the
     /// rest, and fall back like the interface text of their weight.

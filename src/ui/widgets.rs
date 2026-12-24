@@ -827,7 +827,8 @@ pub fn menu_item_focusable(
         if let Some(icon) = icon {
             let icon_rect =
                 Rect::from_center_size(pos2(x + 8.0, rect.center().y), Vec2::splat(16.0));
-            icon.image(
+            theme::directed(
+                icon,
                 if enabled {
                     palette.secondary
                 } else {
@@ -1177,7 +1178,7 @@ pub fn search_field(
     let mut layouter = |ui: &egui::Ui, buffer: &dyn egui::TextBuffer, _: f32| {
         bidi::layout_field(ui, buffer.as_str(), &format)
     };
-    let align = if bidi::base_rtl(text) {
+    let align = if bidi::trails(text) {
         Align::RIGHT
     } else {
         Align::LEFT

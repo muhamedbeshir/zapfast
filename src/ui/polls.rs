@@ -44,7 +44,7 @@ pub fn create(app: &mut App, ui: &mut egui::Ui, chat: &str) {
         let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, _: f32| {
             crate::bidi::layout_field(ui, text.as_str(), &format)
         };
-        let question_align = if crate::bidi::base_rtl(&app.poll_draft.question) {
+        let question_align = if crate::bidi::trails(&app.poll_draft.question) {
             Align::RIGHT
         } else {
             Align::LEFT
@@ -81,7 +81,7 @@ pub fn create(app: &mut App, ui: &mut egui::Ui, chat: &str) {
                 for (index, answer) in app.poll_draft.options.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
                         let width = (ui.available_width() - 32.0).max(100.0);
-                        let answer_align = if crate::bidi::base_rtl(answer) {
+                        let answer_align = if crate::bidi::trails(answer) {
                             Align::RIGHT
                         } else {
                             Align::LEFT
